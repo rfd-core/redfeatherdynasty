@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Feather Dynasty — Sovereign Web3 Vault &amp; Collective Creation Verse</title>
+  <meta name="description" content="The 4-Wing Sovereign Web3 Vault of Red Feather Dynasty: Oracle of Djhuti / Tehuti Sanctum, Sovereign Library &amp; IPFS Archives, Digital Mega Mall &amp; Alabamu Social Casino, and Collective Creation Studio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08040c;
+      --surface: #12091b;
+      --surface-alt: #180d24;
+      --gold: #d4af37;
+      --gold-light: #f3d98b;
+      --purple-accent: #7e22ce;
+      --white: #f7f4fb;
+      --muted: #b8acc7;
+      --border: rgba(212, 175, 55, 0.26);
+      --border-strong: rgba(212, 175, 55, 0.52);
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at top, #180b28 0%, var(--bg) 52%);
+      color: var(--white);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .wordmark {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.04em;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* TOP BAR — 3-ZONE CONTRACT */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 4, 12, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.95rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .wordmark {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    nav a {
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.18s ease;
+    }
+
+    nav a:hover { color: var(--gold-light); }
+
+    @media (max-width: 900px) {
+      nav { display: none; }
+    }
+
+    /* BUTTONS */
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.35rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #b58d22);
+      color: #09050e;
+      border: 1px solid var(--gold-light);
+    }
+
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--gold-light);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(212, 175, 55, 0.12);
+      border-color: var(--gold-light);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 5% 5rem;
+    }
+
+    /* HERO & VAULT STATUS HEADER */
+    .vault-hero {
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .vault-hero { grid-template-columns: 1fr; }
+    }
+
+    .kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.65rem;
+    }
+
+    .vault-hero h1 {
+      font-size: clamp(2rem, 3.8vw, 3.1rem);
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-wrap: balance;
+      margin-bottom: 0.85rem;
+    }
+
+    .vault-hero p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 62ch;
+    }
+
+    .status-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      font-size: 0.84rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+    }
+
+    .status-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .status-label { color: var(--muted); }
+    .status-value { font-weight: 600; color: var(--white); text-align: right; }
+    .state-ok { color: var(--ok); }
+    .state-warn { color: var(--warn); }
+    .state-err { color: var(--err); }
+
+    /* WING SWITCHER */
+    .wing-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 2rem 0 2.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wing-tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.65rem 1.05rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .wing-tab:hover { color: var(--gold-light); border-color: var(--border-strong); }
+    .wing-tab.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    .wing-section { display: none; }
+    .wing-section.active { display: block; }
+
+    .wing-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .wing-header h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+      color: var(--gold-light);
+      margin-bottom: 0.45rem;
+    }
+
+    .wing-header p {
+      color: var(--muted);
+      max-width: 70ch;
+      font-size: 0.94rem;
+    }
+
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* ARCHIVE TABLE */
+    .archive-list {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .archive-list th, .archive-list td {
+      text-align: left;
+      padding: 0.8rem 0.75rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+    }
+
+    .archive-list th {
+      color: var(--gold);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .archive-list td.action-col { text-align: right; }
+
+    /* STUDIO FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="date"], input[type="text"], select, textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #0d0812;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .studio-output {
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+      background: #0d0812;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .sphere-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .sphere-cell {
+      padding: 0.85rem 1rem;
+      background: var(--surface-alt);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    .sphere-cell strong {
+      display: block;
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      margin-bottom: 0.2rem;
+    }
+
+    .sphere-cell.active-sphere {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 5%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.25rem;
+      margin: 1rem 0;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .footer-links a:hover { color: var(--gold-light); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION (3-ZONE CONTRACT) -->
+  <header>
+    <a href="/" class="wordmark">RED FEATHER DYNASTY · VAULT</a>
+    <nav aria-label="Vault navigation">
+      <a href="#wing-oracle" data-jump-wing="oracle">Oracle Sanctum</a>
+      <a href="#wing-library" data-jump-wing="library">Sovereign Library</a>
+      <a href="#wing-mall" data-jump-wing="mall">Mega Mall</a>
+      <a href="#wing-studio" data-jump-wing="studio">Creation Studio</a>
+    </nav>
+    <button type="button" id="connectVaultWalletBtn" class="btn-primary">Connect Wallet</button>
+  </header>
+
+  <main>
+    <!-- HERO & LIVE VAULT STATUS -->
+    <section class="vault-hero" aria-label="Vault status and overview">
+      <div>
+        <p class="kicker">Collective Creation Verse · Polygon PoS &amp; IPFS</p>
+        <h1>Sovereign Web3 Vault</h1>
+        <p>
+          Welcome inside the four-wing holder sanctum of Red Feather Dynasty. Verify your Polygon wallet or settlement receipt via <span class="mono">/api/vault/status</span> to access the 70-card Oracle of Djhuti / Tehuti, Pinata IPFS library archives, Alabamu Nation corridors, and the Collective Creation Studio.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.5rem;">
+          <a href="/#storefront" class="btn-secondary">Return to Storefront</a>
+          <a href="https://tag.redfeatherdynasty.com" target="_blank" rel="noopener noreferrer" class="btn-secondary">Edition 01 Tag Portal ↗</a>
+          <a href="https://alibamunation.com" target="_blank" rel="noopener noreferrer" class="btn-secondary">Alabamu Nation ↗</a>
+        </div>
+      </div>
+
+      <aside class="status-panel" aria-label="Live Vault verification telemetry">
+        <div class="status-row">
+          <span class="status-label">Vault Gate Status</span>
+          <span id="vaultGateStatus" class="status-value state-warn">Checking /api/vault/status...</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Connected Wallet</span>
+          <span id="vaultWalletValue" class="status-value mono">Not connected</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Settlement Rail</span>
+          <span class="status-value mono">Polygon PoS · Chain 137</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Unlocked Entitlements</span>
+          <span id="vaultEntitlementsValue" class="status-value mono">Pending check</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:0.25rem;">
+          <button type="button" id="refreshVaultStatusBtn" class="btn-secondary" style="flex:1;">Refresh Status</button>
+          <a href="/#storefront" class="btn-primary" style="flex:1;">Acquire Pass (USDC)</a>
+        </div>
+        <p id="vaultNotice" style="font-size:0.78rem; color:var(--muted);"></p>
+      </aside>
+    </section>
+
+    <!-- 4-WING INTERACTIVE NAVIGATION -->
+    <div class="wing-tabs" role="tablist" aria-label="Sovereign Vault Wings">
+      <button type="button" role="tab" aria-selected="true" class="wing-tab active" data-wing-tab="oracle">Wing I · Oracle Sanctum</button>
+      <button type="button" role="tab" aria-selected="false" class="wing-tab" data-wing-tab="library">Wing II · Sovereign Library</button>
+      <button type="button" role="tab" aria-selected="false" class="wing-tab" data-wing-tab="mall">Wing III · Mega Mall &amp; Casino</button>
+      <button type="button" role="tab" aria-selected="false" class="wing-tab" data-wing-tab="studio">Wing IV · Creation Studio</button>
+    </div>
+
+    <!-- WING I — ORACLE OF DJHUTI / TEHUTI SANCTUM -->
+    <section id="wing-oracle" class="wing-section active" role="tabpanel">
+      <div class="wing-header">
+        <p class="kicker">Wing I · 70-Card Metu Neter Engine</p>
+        <h2>Oracle of Djhuti / Tehuti Sanctum</h2>
+        <p>
+          Lock your birth date to calibrate your Natal Paut Neteru Significator across Spheres 0 through 10, then execute today’s deterministic 2-card Combined Metutu reading.
+        </p>
+      </div>
+
+      <div class="surface-card" id="oracle-of-tehuti">
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; align-items:flex-end;">
+          <div style="flex:1; min-width:220px;">
+            <label for="oracleBirthdate" class="field-label">Birth Date (Natal Sphere 0–10 Calibration)</label>
+            <input type="date" id="oracleBirthdate" aria-label="Birth Date" />
+          </div>
+          <button type="button" id="oracleDrawBtn" class="btn-primary">Execute Daily Alignment</button>
+          <button type="button" id="calibrateSphereBtn" class="btn-secondary">Calibrate Natal Sphere</button>
+        </div>
+
+        <div id="natalCalibrationReadout" style="margin-top:1.15rem; font-size:0.88rem; color:var(--gold-light);"></div>
+        <div id="oracleReadingOutput" style="margin-top:1.25rem;"></div>
+
+        <div class="sphere-grid" id="sphereGrid" aria-label="Paut Neteru Spheres 0 through 10">
+          <div class="sphere-cell" data-sphere="0"><strong>0 · Amen</strong>Hidden Source &amp; Peace</div>
+          <div class="sphere-cell" data-sphere="1"><strong>1 · Ausar</strong>Sovereign Spirit &amp; Will</div>
+          <div class="sphere-cell" data-sphere="2"><strong>2 · Tehuti</strong>Wisdom, Measure &amp; Law</div>
+          <div class="sphere-cell" data-sphere="3"><strong>3 · Seker</strong>Craft, Order &amp; Foundation</div>
+          <div class="sphere-cell" data-sphere="4"><strong>4 · Maat</strong>Truth, Balance &amp; Justice</div>
+          <div class="sphere-cell" data-sphere="5"><strong>5 · Herukhuti</strong>Courage &amp; Protection</div>
+          <div class="sphere-cell" data-sphere="6"><strong>6 · Heru</strong>Leadership &amp; Clarity</div>
+          <div class="sphere-cell" data-sphere="7"><strong>7 · Het-Heru</strong>Artistry &amp; Harmony</div>
+          <div class="sphere-cell" data-sphere="8"><strong>8 · Sebek</strong>Intellect &amp; Strategy</div>
+          <div class="sphere-cell" data-sphere="9"><strong>9 · Auset</strong>Intuition &amp; Creation</div>
+          <div class="sphere-cell" data-sphere="10"><strong>10 · Geb</strong>Land, Body &amp; Legacy</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WING II — SOVEREIGN LIBRARY & IPFS ARCHIVES -->
+    <section id="wing-library" class="wing-section" role="tabpanel">
+      <div class="wing-header">
+        <p class="kicker">Wing II · Pinata Dedicated Gateway &amp; 20sheetz Masters</p>
+        <h2>Sovereign Library &amp; IPFS Archives</h2>
+        <p>
+          Permanent decentralized literature and BMI-registered audio masters mirrored across Pinata IPFS (<span class="mono">https://purple-imaginative-hedgehog-711.mypinata.cloud</span>) and verified via <span class="mono">/api/vault/assets</span>.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.5rem;">
+        <article class="surface-card">
+          <p class="kicker">Digital Manuscript · SKU GENESIS-SAGA-01</p>
+          <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">The Genesis Saga — Series I: The Remembering</h3>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.25rem;">
+            21-Page Expanded Manuscript &amp; Ancestral Intelligence Dossier published to Pinata IPFS for verified holders of Edition 01 and Digital Vault passes.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+            <a href="https://purple-imaginative-hedgehog-711.mypinata.cloud" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Pinata IPFS Gateway ↗</a>
+            <button type="button" class="btn-secondary" data-vault-asset="GENESIS-SAGA-01">Request Holder Download</button>
+          </div>
+        </article>
+
+        <article class="surface-card">
+          <p class="kicker">Full Compilation · SKU COMPILATION-RTT-FULL</p>
+          <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">20sheetz — 8-Track Complete Master Archive</h3>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.25rem;">
+            Complete lossless &amp; MP3 master collection by 20sheetz &amp; Chief Red Feather. Verify your wallet above or settle 4.40 USDC on Polygon PoS to unlock all 8 tracks.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+            <button type="button" class="btn-primary" data-vault-asset="COMPILATION-RTT-FULL">Unlock 8-Track Bundle</button>
+            <a href="/#storefront" class="btn-secondary">Acquire via Storefront</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="surface-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+          <h3 style="color:var(--gold-light);">20sheetz Official Master Catalog</h3>
+          <span id="libraryAssetStatus" class="mono" style="font-size:0.78rem; color:var(--muted);">8 Official Tracks Indexed</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="archive-list">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Track Title</th>
+                <th>Artist Credits</th>
+                <th>Settlement</th>
+                <th style="text-align:right;">Vault Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">TRACK-SEVEN-SEALZ</td>
+                <td>Seven Sealz</td>
+                <td>20sheetz</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-SEVEN-SEALZ">Access Master</button></td>
+              </tr>
+              <tr>
+                <td class="mono">TRACK-STRIPEZ</td>
+                <td>Stripez</td>
+                <td>20sheetz</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-STRIPEZ">Access Master</button></td>
+              </tr>
+              <tr>
+                <td class="mono">TRACK-I-AINT-STRESSIN</td>
+                <td>I Aint Stressin</td>
+                <td>P.O.D. Feat. 20sheetz</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-I-AINT-STRESSIN">Access Master</button></td>
+              </tr>
+              <tr>
+                <td class="mono">TRACK-X-CONN</td>
+                <td>X Conn</td>
+                <td>20sheetz Ft. Misfitt</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-X-CONN">Access Master</button></td>
+              </tr>
+              <tr>
+                <td class="mono">TRACK-LIVE-FROM-PRISON</td>
+                <td>Live From Prison</td>
+                <td>20sheetz</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-LIVE-FROM-PRISON">Access Master</button></td>
+              </tr>
+              <tr>
+                <td class="mono">TRACK-MADE-MAN</td>
+                <td>Made Man</td>
+                <td>20sheetz</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-MADE-MAN">Access Master</button></td>
+              </tr>
+              <tr>
+                <td class="mono">TRACK-HOLDIN-IT-DOWN</td>
+                <td>Holdin It Down</td>
+                <td>20sheetz</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-HOLDIN-IT-DOWN">Access Master</button></td>
+              </tr>
+              <tr>
+                <td class="mono">TRACK-KOK-HAMMAZ</td>
+                <td>Kok Hammaz</td>
+                <td>20sheetz</td>
+                <td class="mono">0.75 USDC / $0.75</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-KOK-HAMMAZ">Access Master</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WING III — DIGITAL MEGA MALL & ALABAMU SOCIAL CASINO -->
+    <section id="wing-mall" class="wing-section" role="tabpanel">
+      <div class="wing-header">
+        <p class="kicker">Wing III · Canonical Sovereign Corridors</p>
+        <h2>Digital Mega Mall &amp; Alabamu Social Casino</h2>
+        <p>
+          Direct sovereign portals linking Red Feather Dynasty Edition 01 provenance, the Alabamu Nation heritage &amp; social casino corridor, and our dual-rail storefront.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="surface-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.25rem;">
+          <div>
+            <p class="kicker">Heritage &amp; Entertainment Node</p>
+            <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">Alabamu Nation &amp; Alabamu Social Casino</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">
+              Enter the official Alabamu Nation digital corridor and Alabamu Social Casino community experience at <span class="mono">alibamunation.com</span>.
+            </p>
+          </div>
+          <a href="https://alibamunation.com" target="_blank" rel="noopener noreferrer" class="btn-primary">Enter alibamunation.com ↗</a>
+        </article>
+
+        <article class="surface-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.25rem;">
+          <div>
+            <p class="kicker">Edition 01 · #001/144 – #144/144</p>
+            <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">Phygital NFC Tag &amp; Provenance Portal</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">
+              Authenticate heavyweight 360–480gsm organic cotton garments, inspect batch serials, and unlock digital bonuses without requiring a crypto wallet.
+            </p>
+          </div>
+          <a href="https://tag.redfeatherdynasty.com" target="_blank" rel="noopener noreferrer" class="btn-secondary">Open tag.redfeatherdynasty.com ↗</a>
+        </article>
+
+        <article class="surface-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.25rem;">
+          <div>
+            <p class="kicker">Primary Storefront &amp; Dual-Rail Settlement</p>
+            <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">Red Feather Dynasty Storefront</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">
+              Browse all 13-piece apparel drops, Stripe fiat checkouts, and live Polygon PoS USDC settlements routed through <span class="mono">redfeatherdynasty.nft</span>.
+            </p>
+          </div>
+          <a href="https://redfeatherdynasty.com#storefront" class="btn-secondary">Browse Storefront</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- WING IV — COLLECTIVE CREATION STUDIO -->
+    <section id="wing-studio" class="wing-section" role="tabpanel">
+      <div class="wing-header">
+        <p class="kicker">Wing IV · Open-Source AI Visual &amp; Auto-Build Console</p>
+        <h2>Collective Creation Studio</h2>
+        <p>
+          Draft visual concepts, DTF apparel briefs, and Web3 storefront blueprints directly through the Sovereign Vault API (<span class="mono">POST /api/vault/generate</span> &amp; <span class="mono">GET /api/vault/creations</span>).
+        </p>
+      </div>
+
+      <div class="surface-card">
+        <form id="creationStudioForm">
+          <div class="form-grid">
+            <div>
+              <label for="studioMode" class="field-label">Creation Discipline</label>
+              <select id="studioMode" name="mode">
+                <option value="visual_dtf">DTF Apparel &amp; Visual Concept</option>
+                <option value="auto_build">Web3 Storefront / HTML Auto-Build</option>
+                <option value="lore_codex">Genesis Saga Lore &amp; Narrative</option>
+                <option value="audio_visual">20sheetz Audio-Visual Cover Art</option>
+              </select>
+            </div>
+            <div>
+              <label for="studioFormat" class="field-label">Output Format</label>
+              <select id="studioFormat" name="format">
+                <option value="1:1">Square Master (1:1)</option>
+                <option value="16:9">Cinematic Widescreen (16:9)</option>
+                <option value="3:4">Editorial Poster / Print (3:4)</option>
+                <option value="code">Structured HTML / Blueprint</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <label for="studioPrompt" class="field-label">Collective Creation Prompt</label>
+            <textarea id="studioPrompt" name="prompt" rows="4" required placeholder="Describe the Edition 01 artwork, architectural concept, or auto-build module you want the Collective Creation Studio to synthesize..."></textarea>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.85rem;">
+            <span id="studioStatusText" class="mono" style="font-size:0.78rem; color:var(--muted);">Endpoint: POST /api/vault/generate</span>
+            <div style="display:flex; gap:0.65rem;">
+              <button type="button" id="loadCreationsBtn" class="btn-secondary">Load Recent Creations</button>
+              <button type="submit" id="studioSubmitBtn" class="btn-primary">Generate in Vault</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="studioOutputBox" class="studio-output">Ready. Connect your verified holder wallet and submit a prompt to run against /api/vault/generate.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wordmark">RED FEATHER DYNASTY · SOVEREIGN WEB3 VAULT</div>
+    <div class="footer-links">
+      <a href="https://redfeatherdynasty.com">Primary Storefront</a>
+      <a href="/vault">Web3 Vault</a>
+      <a href="https://tag.redfeatherdynasty.com" target="_blank" rel="noopener noreferrer">Tag Portal</a>
+      <a href="https://alibamunation.com" target="_blank" rel="noopener noreferrer">Alabamu Nation</a>
+      <a href="https://purple-imaginative-hedgehog-711.mypinata.cloud" target="_blank" rel="noopener noreferrer">Pinata IPFS Gateway</a>
+    </div>
+    <p>Produced by Red Feather Dynasty &amp; Cole Construction Residential LLC · Music by 20sheetz</p>
+    <p style="margin-top:0.35rem;">© 2026 Red Feather Dynasty. All rights reserved. Sovereign Digital Domain of Chief Redfeather.</p>
+  </footer>
+
+  <!-- SOVEREIGN WEB3 VAULT CONTROLLER (/api/vault/status & /api/vault/*) -->
+  <script>
+  (function () {
+    const POLYGON_CHAIN_ID = '0x89';
+    const POLYGON_RPC_URL = 'https://polygon.drpc.org';
+
+    const gateStatusEl = document.getElementById('vaultGateStatus');
+    const walletEl = document.getElementById('vaultWalletValue');
+    const entitlementsEl = document.getElementById('vaultEntitlementsValue');
+    const noticeEl = document.getElementById('vaultNotice');
+    const connectBtn = document.getElementById('connectVaultWalletBtn');
+    const refreshBtn = document.getElementById('refreshVaultStatusBtn');
+
+    let activeWallet = '';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      activeWallet = params.get('wallet') || window.sessionStorage.getItem('rfd_vault_wallet') || '';
+    } catch {
+      activeWallet = '';
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 12) return addr || 'Not connected';
+      return addr.slice(0, 6) + '...' + addr.slice(-4);
+    }
+
+    function setActiveWing(wingId) {
+      document.querySelectorAll('[data-wing-tab]').forEach(function (tab) {
+        const isActive = tab.getAttribute('data-wing-tab') === wingId;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      document.querySelectorAll('.wing-section').forEach(function (sec) {
+        sec.classList.toggle('active', sec.id === 'wing-' + wingId);
+      });
+    }
+
+    document.querySelectorAll('[data-wing-tab]').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const wing = tab.getAttribute('data-wing-tab');
+        if (wing) setActiveWing(wing);
+      });
+    });
+
+    document.querySelectorAll('[data-jump-wing]').forEach(function (link) {
+      link.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        const wing = link.getAttribute('data-jump-wing');
+        if (wing) {
+          setActiveWing(wing);
+          const target = document.getElementById('wing-' + wing);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    async function checkVaultStatus() {
+      if (gateStatusEl) {
+        gateStatusEl.textContent = 'Checking /api/vault/status...';
+        gateStatusEl.className = 'status-value state-warn';
+      }
+      if (walletEl) walletEl.textContent = shortAddr(activeWallet);
+
+      try {
+        const query = activeWallet ? '?wallet=' + encodeURIComponent(activeWallet) : '';
+        const res = await fetch('/api/vault/status' + query, {
+          method: 'GET',
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(function () { return {}; });
+        const unlocked = Boolean(res.ok && (data.unlocked || data.authorized || data.active || data.ok));
+
+        if (unlocked) {
+          if (gateStatusEl) {
+            gateStatusEl.textContent = 'Unlocked · Holder Verified';
+            gateStatusEl.className = 'status-value state-ok';
+          }
+          const skus = Array.isArray(data.skus) ? data.skus : Array.isArray(data.entitlements) ? data.entitlements : [];
+          if (entitlementsEl) {
+            entitlementsEl.textContent = skus.length > 0 ? skus.length + ' Active SKU(s)' : 'Vault Access Active';
+          }
+          if (noticeEl) {
+            noticeEl.textContent = data.message || 'Polygon PoS holder session confirmed via /api/vault/status.';
+          }
+        } else {
+          if (gateStatusEl) {
+            gateStatusEl.textContent = 'Locked · Connect Verified Wallet';
+            gateStatusEl.className = 'status-value state-warn';
+          }
+          if (entitlementsEl) entitlementsEl.textContent = '0 Verified Passes';
+          if (noticeEl) {
+            noticeEl.textContent = data.message || 'Connect the Polygon wallet used for your USDC purchase or acquire a pass on the storefront.';
+          }
+        }
+      } catch (err) {
+        if (gateStatusEl) {
+          gateStatusEl.textContent = 'Vault Backend Standby';
+          gateStatusEl.className = 'status-value state-warn';
+        }
+        if (entitlementsEl) entitlementsEl.textContent = 'Wallet Check Ready';
+        if (noticeEl) {
+          noticeEl.textContent = 'Waiting for /api/vault/status response. Connect MetaMask on Polygon Mainnet (Chain ID 137) to authenticate.';
+        }
+      }
+    }
+
+    async function connectWallet() {
+      if (typeof window.ethereum === 'undefined') {
+        if (noticeEl) noticeEl.textContent = 'MetaMask or a Polygon Web3 wallet is required to authenticate your vault pass.';
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        if (Array.isArray(accounts) && accounts[0]) {
+          activeWallet = String(accounts[0]);
+          try {
+            window.sessionStorage.setItem('rfd_vault_wallet', activeWallet);
+          } catch {
+            // Ignore storage errors
+          }
+          try {
+            await window.ethereum.request({
+              method: 'wallet_switchEthereumChain',
+              params: [{ chainId: POLYGON_CHAIN_ID }],
+            });
+          } catch (switchErr) {
+            if (switchErr && switchErr.code === 4902) {
+              await window.ethereum.request({
+                method: 'wallet_addEthereumChain',
+                params: [{
+                  chainId: POLYGON_CHAIN_ID,
+                  chainName: 'Polygon Mainnet',
+                  nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
+                  rpcUrls: [POLYGON_RPC_URL],
+                  blockExplorerUrls: ['https://polygonscan.com'],
+                }],
+              });
+            }
+          }
+          if (connectBtn) connectBtn.textContent = shortAddr(activeWallet);
+          await checkVaultStatus();
+        }
+      } catch (err) {
+        if (noticeEl) noticeEl.textContent = (err && err.message) || 'Wallet connection was cancelled.';
+      }
+    }
+
+    if (connectBtn) {
+      if (activeWallet) connectBtn.textContent = shortAddr(activeWallet);
+      connectBtn.addEventListener('click', function () { void connectWallet(); });
+    }
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () { void checkVaultStatus(); });
+    }
+
+    // Wing I: Natal Sphere 0-10 Calibration helper
+    const calibrateBtn = document.getElementById('calibrateSphereBtn');
+    const birthInput = document.getElementById('oracleBirthdate');
+    const natalOut = document.getElementById('natalCalibrationReadout');
+    const sphereNames = [
+      'Sphere 0 · Amen (Hidden Source & Peace)',
+      'Sphere 1 · Ausar (Sovereign Spirit & Will)',
+      'Sphere 2 · Tehuti (Wisdom, Measure & Law)',
+      'Sphere 3 · Seker (Craft, Order & Foundation)',
+      'Sphere 4 · Maat (Truth, Balance & Justice)',
+      'Sphere 5 · Herukhuti (Courage & Protection)',
+      'Sphere 6 · Heru (Leadership & Clarity)',
+      'Sphere 7 · Het-Heru (Artistry & Harmony)',
+      'Sphere 8 · Sebek (Intellect & Strategy)',
+      'Sphere 9 · Auset (Intuition & Creation)',
+      'Sphere 10 · Geb (Land, Body & Legacy)'
+    ];
+
+    function calibrateNatalSphere() {
+      if (!birthInput || !birthInput.value) {
+        if (natalOut) natalOut.textContent = 'Select your birth date to lock your Natal Sphere (0–10).';
+        return;
+      }
+      const digits = birthInput.value.replace(/\D/g, '').split('').map(Number);
+      const sum = digits.reduce(function (a, b) { return a + b; }, 0);
+      const sphere = sum % 11;
+      document.querySelectorAll('.sphere-cell').forEach(function (cell) {
+        cell.classList.toggle('active-sphere', Number(cell.getAttribute('data-sphere')) === sphere);
+      });
+      if (natalOut) {
+        natalOut.textContent = 'Calibrated Natal Significator: ' + sphereNames[sphere];
+      }
+    }
+
+    if (calibrateBtn) calibrateBtn.addEventListener('click', calibrateNatalSphere);
+    if (birthInput) birthInput.addEventListener('change', calibrateNatalSphere);
+
+    // Wing II: Holder asset request via /api/vault/assets
+    const libraryStatusEl = document.getElementById('libraryAssetStatus');
+    document.querySelectorAll('[data-vault-asset]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const sku = btn.getAttribute('data-vault-asset') || '';
+        if (libraryStatusEl) libraryStatusEl.textContent = 'Verifying entitlement for ' + sku + '...';
+        try {
+          const qs = '?sku=' + encodeURIComponent(sku) + (activeWallet ? '&wallet=' + encodeURIComponent(activeWallet) : '');
+          const res = await fetch('/api/vault/assets' + qs, { credentials: 'include' });
+          const data = await res.json().catch(function () { return {}; });
+          if (res.ok && data.downloadUrl) {
+            if (libraryStatusEl) libraryStatusEl.textContent = 'Verified ' + sku + ' — opening delivery stream.';
+            window.location.href = data.downloadUrl;
+          } else {
+            if (libraryStatusEl) {
+              libraryStatusEl.textContent = data.error || data.message || ('Connect verified Polygon wallet holding ' + sku + ' to download.');
+            }
+          }
+        } catch {
+          if (libraryStatusEl) {
+            libraryStatusEl.textContent = 'Vault asset gateway unavailable. Connect wallet or use the Pinata IPFS link above.';
+          }
+        }
+      });
+    });
+
+    // Wing IV: Collective Creation Studio (/api/vault/generate & /api/vault/creations)
+    const studioForm = document.getElementById('creationStudioForm');
+    const studioStatus = document.getElementById('studioStatusText');
+    const studioOutput = document.getElementById('studioOutputBox');
+    const studioSubmit = document.getElementById('studioSubmitBtn');
+    const loadCreationsBtn = document.getElementById('loadCreationsBtn');
+
+    if (studioForm) {
+      studioForm.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const mode = (document.getElementById('studioMode') || {}).value || 'visual_dtf';
+        const format = (document.getElementById('studioFormat') || {}).value || '1:1';
+        const prompt = ((document.getElementById('studioPrompt') || {}).value || '').trim();
+        if (!prompt) return;
+
+        if (studioSubmit) studioSubmit.disabled = true;
+        if (studioStatus) studioStatus.textContent = 'Dispatching to POST /api/vault/generate...';
+        if (studioOutput) studioOutput.textContent = 'Synthesizing Collective Creation output...';
+
+        try {
+          const res = await fetch('/api/vault/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              wallet: activeWallet || null,
+              mode: mode,
+              format: format,
+              prompt: prompt,
+            }),
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || data.message || 'Vault studio returned HTTP ' + res.status);
+          }
+          if (studioStatus) studioStatus.textContent = 'Completed via /api/vault/generate';
+          if (studioOutput) {
+            studioOutput.textContent =
+              typeof data.output === 'string'
+                ? data.output
+                : JSON.stringify(data, null, 2);
+          }
+        } catch (err) {
+          if (studioStatus) studioStatus.textContent = 'Vault Studio Standby';
+          if (studioOutput) {
+            studioOutput.textContent = (err && err.message) || 'Unable to reach /api/vault/generate. Verify holder session first.';
+          }
+        } finally {
+          if (studioSubmit) studioSubmit.disabled = false;
+        }
+      });
+    }
+
+    if (loadCreationsBtn) {
+      loadCreationsBtn.addEventListener('click', async function () {
+        if (studioStatus) studioStatus.textContent = 'Fetching GET /api/vault/creations...';
+        try {
+          const qs = activeWallet ? '?wallet=' + encodeURIComponent(activeWallet) : '';
+          const res = await fetch('/api/vault/creations' + qs, { credentials: 'include' });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+          if (studioStatus) studioStatus.textContent = 'Loaded from /api/vault/creations';
+          if (studioOutput) studioOutput.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          if (studioStatus) studioStatus.textContent = 'Unable to load creations';
+          if (studioOutput) studioOutput.textContent = (err && err.message) || 'Connect verified holder wallet to view saved creations.';
+        }
+      });
+    }
+
+    // Run live /api/vault/status verification on page load
+    void checkVaultStatus();
+  })();
+  </script>
+
+  <!-- ORACLE OF TEHUTI 70-CARD ENGINE -->
+  <script src="./oracle-tehuti.js" defer></script>
+</body>
+</html>
