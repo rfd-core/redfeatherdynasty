@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Red Feather Dynasty — Sovereign Multi-Agent Command Console</title>
+  <style>
+    :root {
+      --bg-obsidian: #0a0a0a;
+      --bg-surface: #121212;
+      --bg-elevated: #181818;
+      --crimson: #8b0000;
+      --crimson-hover: #a50a0a;
+      --gold: #d4af37;
+      --gold-dim: rgba(212, 175, 55, 0.28);
+      --border-subtle: rgba(212, 175, 55, 0.18);
+      --text-primary: #f5f2eb;
+      --text-muted: #a8a29e;
+      --ok: #34d399;
+      --warn: #f59e0b;
+      --err: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(10, 10, 10, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-seal {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--crimson), #450000);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.8rem;
+    }
+
+    .topbar-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.35rem 0.7rem;
+      border-radius: 5px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .topbar-links a:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .auth-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1 1 240px;
+    }
+
+    label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      border-radius: 6px;
+      color: var(--text-primary);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.05rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      border-color: var(--gold);
+      color: var(--text-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--crimson-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--gold);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .agent-card {
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 0.75rem;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .agent-card:hover {
+      border-color: var(--gold-dim);
+    }
+
+    .agent-card[aria-pressed="true"] {
+      background: linear-gradient(145deg, rgba(139, 0, 0, 0.35), rgba(24, 24, 24, 0.96));
+      border-color: var(--gold);
+    }
+
+    .agent-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .agent-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .agent-role {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--crimson);
+      width: 15px;
+      height: 15px;
+    }
+
+    .dispatch-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .status-banner {
+      margin-top: 0.9rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-elevated);
+      display: none;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .status-banner.ok {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .status-banner.err {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      background: rgba(139, 0, 0, 0.25);
+    }
+
+    .logs-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .logs-toolbar select {
+      width: auto;
+      padding: 0.42rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 680px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .log-item {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--crimson);
+      border-radius: 8px;
+      padding: 0.85rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .log-item.status-completed {
+      border-left-color: var(--ok);
+    }
+
+    .log-item.status-handed_off {
+      border-left-color: var(--gold);
+    }
+
+    .log-item.status-failed,
+    .log-item.status-blocked_max_depth {
+      border-left-color: var(--err);
+    }
+
+    .log-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+    }
+
+    .log-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.71rem;
+      padding: 0.14rem 0.48rem;
+      border-radius: 4px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .tag-status {
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tag-status.completed {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--ok);
+    }
+
+    .tag-status.failed,
+    .tag-status.blocked_max_depth {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: var(--err);
+    }
+
+    .log-task {
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-result {
+      background: #0d0d0d;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      padding: 0.65rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #e7e5e4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      border: 1px dashed rgba(212, 175, 55, 0.22);
+      border-radius: 8px;
+    }
+
+    .session-indicator {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+    }
+
+    .session-indicator.active {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-seal" aria-hidden="true">RFD</div>
+      <div>
+        <div class="brand-title">Red Feather Dynasty · Sovereign Agent Command</div>
+        <div class="brand-sub">Hybrid Edge Bridge (/api/agents/*) ↔ Vultr Agent Bus (64.177.56.24:8002) · Max Handoff Depth: 3</div>
+      </div>
+    </div>
+    <nav class="topbar-links" aria-label="Primary links">
+      <a href="/">Storefront</a>
+      <a href="/vault">Web3 Vault</a>
+      <span id="sessionStateBadge" class="session-indicator">Session Locked</span>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="authHeading">
+      <div class="card-header">
+        <div>
+          <h1 id="authHeading" class="card-title">Operator Session Verification</h1>
+          <p class="muted">Enter your operator session Bearer token. Held strictly in page memory — never saved to localStorage or source files.</p>
+        </div>
+      </div>
+      <form id="sessionForm" class="auth-bar" autocomplete="off">
+        <div class="field">
+          <label for="operatorTokenInput">Operator Session Token</label>
+          <input
+            id="operatorTokenInput"
+            type="password"
+            placeholder="Paste operator session Bearer token"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <button id="unlockSessionBtn" type="submit" class="btn btn-primary">Unlock &amp; Sync Logs</button>
+        <button id="clearSessionBtn" type="button" class="btn btn-ghost">Lock Session</button>
+      </form>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="card" aria-labelledby="dispatchHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="dispatchHeading" class="card-title">Dispatch Sovereign Task</h2>
+            <p class="muted">Select an agent node and submit an authenticated directive.</p>
+          </div>
+        </div>
+
+        <div id="agentSelector" class="agent-grid" role="group" aria-label="Target agent">
+          <button type="button" class="agent-card" data-agent="cos" aria-pressed="true">
+            <div class="agent-code">COS</div>
+            <div class="agent-name">Chief of Staff</div>
+            <div class="agent-role">Orchestration, strategy &amp; multi-agent routing</div>
+          </button>
+          <button type="button" class="agent-card" data-agent="dev" aria-pressed="false">
+            <div class="agent-code">DEV</div>
+            <div class="agent-name">Systems Engineer</div>
+            <div class="agent-role">Storefront, Caddy, FastAPI &amp; Cloudflare edge</div>
+          </button>
+          <button type="button" class="agent-card" data-agent="commerce" aria-pressed="false">
+            <div class="agent-code">COMMERCE</div>
+            <div class="agent-name">Commerce &amp; Vault</div>
+            <div class="agent-role">Stripe, Polygon USDC, First 144 &amp; PopCustoms</div>
+          </button>
+          <button type="button" class="agent-card" data-agent="ops" aria-pressed="false">
+            <div class="agent-code">OPS</div>
+            <div class="agent-name">Operations &amp; Security</div>
+            <div class="agent-role">DNS/MX, Vultr health, Oracle baseline lock</div>
+          </button>
+        </div>
+
+        <form id="dispatchForm">
+          <div class="field">
+            <label for="taskInput">Task Directive</label>
+            <textarea
+              id="taskInput"
+              maxlength="8000"
+              placeholder="Example: Audit live storefront /api/vault/status health and coordinate any commerce follow-up."
+              required
+            ></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 0.75rem;">
+            <label for="contextInput">Optional JSON Context</label>
+            <textarea
+              id="contextInput"
+              style="min-height: 76px;"
+              class="mono"
+              placeholder='{"priority": "high", "origin": "command.html"}'
+            ></textarea>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="allowHandoffsInput" type="checkbox" checked />
+            <span>Allow bounded inter-agent handoffs (strictly capped at max-depth = 3)</span>
+          </label>
+
+          <div class="dispatch-actions">
+            <span class="muted mono" id="selectedAgentLabel">Target: cos</span>
+            <button id="dispatchSubmitBtn" type="submit" class="btn btn-primary">Dispatch Directive</button>
+          </div>
+        </form>
+
+        <div id="dispatchStatus" class="status-banner" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card" aria-labelledby="logsHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="logsHeading" class="card-title">Live Agent Bus Task Logs</h2>
+            <p class="muted" id="logsMeta">SQLite agent_bus.db · Waiting for authenticated sync</p>
+          </div>
+          <div class="logs-toolbar">
+            <select id="filterAgentSelect" aria-label="Filter logs by agent">
+              <option value="">All Agents</option>
+              <option value="cos">cos</option>
+              <option value="dev">dev</option>
+              <option value="commerce">commerce</option>
+              <option value="ops">ops</option>
+            </select>
+            <select id="filterStatusSelect" aria-label="Filter logs by status">
+              <option value="">All Statuses</option>
+              <option value="completed">completed</option>
+              <option value="handed_off">handed_off</option>
+              <option value="running">running</option>
+              <option value="blocked_max_depth">blocked_max_depth</option>
+              <option value="failed">failed</option>
+            </select>
+            <button id="refreshLogsBtn" type="button" class="btn btn-secondary">Refresh</button>
+            <button id="toggleAutoPollBtn" type="button" class="btn btn-ghost" aria-pressed="true">Auto: ON</button>
+          </div>
+        </div>
+
+        <div id="logsContainer" class="log-list">
+          <div class="empty-state">
+            Unlock your operator session above to stream live task logs from <span class="mono">/api/agents/logs</span>.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/js/agent-console.js" defer></script>
+</body>
+</html>
