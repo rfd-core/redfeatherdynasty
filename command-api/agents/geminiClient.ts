@@ -135,9 +135,7 @@ export async function generateStructuredAgentJson<T extends Record<string, unkno
           music: STANDARD_PRODUCTION_CREDITS.music,
         },
       };
-      if (ws.primaryModel.startsWith('gemini-')) {
-        effectiveModel = ws.primaryModel;
-      }
+      effectiveModel = process.env.OLLAMA_MODEL || "phi3:mini";
     }
   }
 
@@ -159,16 +157,7 @@ export async function generateStructuredAgentJson<T extends Record<string, unkno
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const response = await ai.models.generateContent({
-        model: effectiveModel,
-        contents: fullContents,
-        config: {
-          systemInstruction: `${effectiveInstruction}\n\n${LAYER3_COMMERCIAL_MANDATE}`,
-          responseMimeType: 'application/json',
-          responseSchema: options.responseSchema,
-        },
-      });
-
+      const res = await fetch(process.env.OLLAMA_URL || "http://127.0.0.1:11434/api/chat", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ model: effectiveModel.startsWith("gemini-") ? (process.env.OLLAMA_MODEL || "phi3:mini") : effectiveModel, format: "json", stream: false, messages: [{ role: "system", content: (options.systemInstruction || LAYER3_COMMERCIAL_MANDATE) + "\nRespond strictly with valid JSON." }, { role: "user", content: options.prompt + contextBlock }] }) }); if(!res.ok) throw new Error("Ollama "+res.status); const j:any = await res.json(); const response:any = { text: String(j?.message?.content||""), usageMetadata: { promptTokenCount: j?.prompt_eval_count||0, candidatesTokenCount: j?.eval_count||0, totalTokenCount: (j?.prompt_eval_count||0)+(j?.eval_count||0) } };
       const rawText = (response.text ?? '').trim();
       if (!rawText) {
         throw new Error('Model returned an empty structured JSON response.');
