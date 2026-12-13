@@ -210,9 +210,9 @@
                 <div class="video-label">🎬 Feature Presentation</div> 
                 <h3>The Genesis Saga: The Awakening of the First 144</h3> 
                 <div class="video-wrapper"> 
-                    <div class="video-placeholder" id="genesisPlay"> 
+                    <div class="video-placeholder" id="genesisPlay" data-youtube-embed="genesis_video" data-video-title="The Genesis Saga">
                         <div class="play-icon">▶</div> 
-                        <p>Add your video embed URL to activate</p> 
+                        <p>Loading Genesis video…</p>
                     </div> 
                 </div> 
             </div> 
@@ -220,11 +220,12 @@
                 <div class="video-label">🎙️ Podcast</div> 
                 <h3>Real Table Talk — Latest Episode</h3> 
                 <div class="video-wrapper"> 
-                    <div class="video-placeholder" id="podcastPlay"> 
+                    <div class="video-placeholder" id="podcastPlay" data-youtube-embed="podcast_video" data-video-title="Real Table Talk podcast">
                         <div class="play-icon">▶</div> 
-                        <p>Add your podcast embed URL to activate</p> 
+                        <p>Loading podcast video…</p>
                     </div> 
-                </div> 
+                </div>
+                <a href="https://youtube.com/@twofeathers_chiefredfeather78" data-site-link="podcast_link">Visit podcast channel ↗</a>
             </div> 
         </div> 
     </section> 
@@ -234,7 +235,7 @@
         <div class="section-header"> 
             <span class="zone-label">Zone II — Dynasty Storefront</span> 
             <h2 class="section-title">The Collection</h2> 
-            <p class="section-desc">13-piece exclusive head-to-toe lifestyle drops, fulfilled via Tapstitch &amp; PopCustoms print-on-demand. Four sovereign editions. Physical and digital IP — crafted for the dynasty.</p> 
+            <p class="section-desc">The collection is being prepared. Product links and print-on-demand fulfillment are not configured yet.</p>
             <div class="gold-line"></div> 
         </div> 
         <div class="product-grid"> 
@@ -246,7 +247,7 @@
                     <div class="product-desc">13-piece head-to-toe sovereign collection in Royal Purple.</div> 
                     <div class="product-footer"> 
                         <span class="product-price">Shop Now</span> 
-                        <a href="#" class="btn-shop">View Drop</a> 
+                        <span class="btn-shop" aria-disabled="true">Store link unavailable</span>
                     </div> 
                 </div> 
             </div> 
@@ -258,7 +259,7 @@
                     <div class="product-desc">13-piece head-to-toe sovereign collection in Crimson Red.</div> 
                     <div class="product-footer"> 
                         <span class="product-price">Shop Now</span> 
-                        <a href="#" class="btn-shop">View Drop</a> 
+                        <span class="btn-shop" aria-disabled="true">Store link unavailable</span>
                     </div> 
                 </div> 
             </div> 
@@ -270,7 +271,7 @@
                     <div class="product-desc">Exclusive tracks, audio files, and digital publications from the Dynasty vault.</div> 
                     <div class="product-footer"> 
                         <span class="product-price">Access Now</span> 
-                        <a href="#" class="btn-shop">Explore</a> 
+                        <span class="btn-shop" aria-disabled="true">Store link unavailable</span>
                     </div> 
                 </div> 
             </div> 
@@ -282,7 +283,7 @@
                     <div class="product-desc">13-piece head-to-toe sovereign collection in Majestic Royal Blue.</div> 
                     <div class="product-footer"> 
                         <span class="product-price">Shop Now</span> 
-                        <a href="#" class="btn-shop">View Drop</a> 
+                        <span class="btn-shop" aria-disabled="true">Store link unavailable</span>
                     </div> 
                 </div> 
             </div> 
@@ -351,12 +352,12 @@
                 <div class="gold-line"></div> 
             </div> 
             <div class="social-row"> 
-                <a href="#" class="social-btn">📺 YouTube</a> 
-                <a href="#" class="social-btn">📸 Instagram</a> 
-                <a href="#" class="social-btn">🎵 Music</a> 
-                <a href="#" class="social-btn">🛒 Shop</a> 
+                <a href="https://youtube.com/@twofeathers_chiefredfeather78" data-site-link="podcast_link" class="social-btn">📺 YouTube</a>
+                <span class="social-btn" aria-disabled="true">📸 Instagram · Coming Soon</span>
+                <a href="/lore.html" class="social-btn">🎵 Music</a>
+                <a href="/#storefront" class="social-btn">🛒 Shop</a>
             </div> 
-            <form class="contact-form" action="mailto:OWNER_EMAIL_ADDRESS" method="post" enctype="text/plain"> 
+            <form class="contact-form" action="https://formspree.io/f/maqrrenn" method="POST" data-formspree-form>
                 <h3>Send a Transmission</h3> 
                 <div class="form-row"> 
                     <div class="form-group"> 
@@ -402,5 +403,6 @@
         </div> 
         <div class="footer-copy">© 2025 Red Feather Dynasty. All rights reserved. Sovereign Digital Domain of Chief Redfeather.</div> 
     </footer> 
-</body> 
+<script src="/site-config.js" defer></script>
+</body>
 </html>

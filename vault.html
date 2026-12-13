@@ -133,6 +133,8 @@
       border-color: var(--gold-light);
     }
 
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
     main {
       max-width: 1200px;
       margin: 0 auto;
@@ -403,17 +405,17 @@
       <a href="#wing-mall" data-jump-wing="mall">Mega Mall</a>
       <a href="#wing-studio" data-jump-wing="studio">Creation Studio</a>
     </nav>
-    <button type="button" id="connectVaultWalletBtn" class="btn-primary">Connect Wallet</button>
+    <button type="button" id="connectVaultWalletBtn" class="btn-primary" disabled>Wallet verification unavailable</button>
   </header>
 
   <main>
-    <!-- HERO & LIVE VAULT STATUS -->
+    <!-- HERO & VAULT SERVICE STATUS -->
     <section class="vault-hero" aria-label="Vault status and overview">
       <div>
-        <p class="kicker">Collective Creation Verse · Polygon PoS &amp; IPFS</p>
+        <p class="kicker">Vault Preview · Public Information Only</p>
         <h1>Sovereign Web3 Vault</h1>
         <p>
-          Welcome inside the four-wing holder sanctum of Red Feather Dynasty. Verify your Polygon wallet or settlement receipt via <span class="mono">/api/vault/status</span> to access the 70-card Oracle of Djhuti / Tehuti, Pinata IPFS library archives, Alabamu Nation corridors, and the Collective Creation Studio.
+          The vault is an informational preview. Wallet verification, protected downloads, Polygon USDC checkout, and creation tools are unavailable until a secure backend is deployed. The Oracle and external partner links remain available.
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.5rem;">
           <a href="/#storefront" class="btn-secondary">Return to Storefront</a>
@@ -422,28 +424,28 @@
         </div>
       </div>
 
-      <aside class="status-panel" aria-label="Live Vault verification telemetry">
+      <aside class="status-panel" aria-label="Vault service status">
         <div class="status-row">
           <span class="status-label">Vault Gate Status</span>
-          <span id="vaultGateStatus" class="status-value state-warn">Checking /api/vault/status...</span>
+          <span id="vaultGateStatus" class="status-value state-warn">Backend not deployed</span>
         </div>
         <div class="status-row">
-          <span class="status-label">Connected Wallet</span>
-          <span id="vaultWalletValue" class="status-value mono">Not connected</span>
+          <span class="status-label">Protected Downloads</span>
+          <span id="vaultWalletValue" class="status-value mono">Unavailable</span>
         </div>
         <div class="status-row">
-          <span class="status-label">Settlement Rail</span>
-          <span class="status-value mono">Polygon PoS · Chain 137</span>
+          <span class="status-label">USDC Checkout</span>
+          <span class="status-value mono">Unavailable</span>
         </div>
         <div class="status-row">
-          <span class="status-label">Unlocked Entitlements</span>
-          <span id="vaultEntitlementsValue" class="status-value mono">Pending check</span>
+          <span class="status-label">Entitlements</span>
+          <span id="vaultEntitlementsValue" class="status-value mono">Not verified</span>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:0.25rem;">
-          <button type="button" id="refreshVaultStatusBtn" class="btn-secondary" style="flex:1;">Refresh Status</button>
-          <a href="/#storefront" class="btn-primary" style="flex:1;">Acquire Pass (USDC)</a>
+          <button type="button" id="refreshVaultStatusBtn" class="btn-secondary" style="flex:1;" disabled>Status unavailable</button>
+          <a href="/#storefront" class="btn-primary" style="flex:1;">View Storefront</a>
         </div>
-        <p id="vaultNotice" style="font-size:0.78rem; color:var(--muted);"></p>
+        <p id="vaultNotice" style="font-size:0.78rem; color:var(--muted);">No wallet or payment actions are active on this page.</p>
       </aside>
     </section>
 
@@ -500,7 +502,7 @@
         <p class="kicker">Wing II · Pinata Dedicated Gateway &amp; 20sheetz Masters</p>
         <h2>Sovereign Library &amp; IPFS Archives</h2>
         <p>
-          Permanent decentralized literature and BMI-registered audio masters mirrored across Pinata IPFS (<span class="mono">https://purple-imaginative-hedgehog-711.mypinata.cloud</span>) and verified via <span class="mono">/api/vault/assets</span>.
+          Protected asset delivery is not available yet. Use the storefront for existing Stripe purchases; this page does not verify ownership or deliver holder-only files.
         </p>
       </div>
 
@@ -509,11 +511,11 @@
           <p class="kicker">Digital Manuscript · SKU GENESIS-SAGA-01</p>
           <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">The Genesis Saga — Series I: The Remembering</h3>
           <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.25rem;">
-            21-Page Expanded Manuscript &amp; Ancestral Intelligence Dossier published to Pinata IPFS for verified holders of Edition 01 and Digital Vault passes.
+            21-Page Expanded Manuscript &amp; Ancestral Intelligence Dossier. Holder-only delivery is unavailable until a secure backend is deployed.
           </p>
           <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-            <a href="https://purple-imaginative-hedgehog-711.mypinata.cloud" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Pinata IPFS Gateway ↗</a>
-            <button type="button" class="btn-secondary" data-vault-asset="GENESIS-SAGA-01">Request Holder Download</button>
+            <a href="https://purple-imaginative-hedgehog-711.mypinata.cloud" target="_blank" rel="noopener noreferrer" class="btn-secondary">Open public gateway root ↗</a>
+            <button type="button" class="btn-secondary" data-vault-asset="GENESIS-SAGA-01" disabled>Holder download unavailable</button>
           </div>
         </article>
 
@@ -521,10 +523,10 @@
           <p class="kicker">Full Compilation · SKU COMPILATION-RTT-FULL</p>
           <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">20sheetz — 8-Track Complete Master Archive</h3>
           <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.25rem;">
-            Complete lossless &amp; MP3 master collection by 20sheetz &amp; Chief Red Feather. Verify your wallet above or settle 4.40 USDC on Polygon PoS to unlock all 8 tracks.
+            Complete lossless &amp; MP3 master collection by 20sheetz &amp; Chief Red Feather. Protected downloads and Polygon USDC checkout are unavailable until a secure backend is deployed.
           </p>
           <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-            <button type="button" class="btn-primary" data-vault-asset="COMPILATION-RTT-FULL">Unlock 8-Track Bundle</button>
+            <button type="button" class="btn-primary" data-vault-asset="COMPILATION-RTT-FULL" disabled>Bundle unavailable</button>
             <a href="/#storefront" class="btn-secondary">Acquire via Storefront</a>
           </div>
         </article>
@@ -533,7 +535,7 @@
       <div class="surface-card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
           <h3 style="color:var(--gold-light);">20sheetz Official Master Catalog</h3>
-          <span id="libraryAssetStatus" class="mono" style="font-size:0.78rem; color:var(--muted);">8 Official Tracks Indexed</span>
+          <span id="libraryAssetStatus" class="mono" style="font-size:0.78rem; color:var(--muted);">Protected delivery unavailable</span>
         </div>
         <div style="overflow-x:auto;">
           <table class="archive-list">
@@ -551,57 +553,57 @@
                 <td class="mono">TRACK-SEVEN-SEALZ</td>
                 <td>Seven Sealz</td>
                 <td>20sheetz</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-SEVEN-SEALZ">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-SEVEN-SEALZ" disabled>Access Master</button></td>
               </tr>
               <tr>
                 <td class="mono">TRACK-STRIPEZ</td>
                 <td>Stripez</td>
                 <td>20sheetz</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-STRIPEZ">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-STRIPEZ" disabled>Access Master</button></td>
               </tr>
               <tr>
                 <td class="mono">TRACK-I-AINT-STRESSIN</td>
                 <td>I Aint Stressin</td>
                 <td>P.O.D. Feat. 20sheetz</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-I-AINT-STRESSIN">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-I-AINT-STRESSIN" disabled>Access Master</button></td>
               </tr>
               <tr>
                 <td class="mono">TRACK-X-CONN</td>
                 <td>X Conn</td>
                 <td>20sheetz Ft. Misfitt</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-X-CONN">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-X-CONN" disabled>Access Master</button></td>
               </tr>
               <tr>
                 <td class="mono">TRACK-LIVE-FROM-PRISON</td>
                 <td>Live From Prison</td>
                 <td>20sheetz</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-LIVE-FROM-PRISON">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-LIVE-FROM-PRISON" disabled>Access Master</button></td>
               </tr>
               <tr>
                 <td class="mono">TRACK-MADE-MAN</td>
                 <td>Made Man</td>
                 <td>20sheetz</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-MADE-MAN">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-MADE-MAN" disabled>Access Master</button></td>
               </tr>
               <tr>
                 <td class="mono">TRACK-HOLDIN-IT-DOWN</td>
                 <td>Holdin It Down</td>
                 <td>20sheetz</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-HOLDIN-IT-DOWN">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-HOLDIN-IT-DOWN" disabled>Access Master</button></td>
               </tr>
               <tr>
                 <td class="mono">TRACK-KOK-HAMMAZ</td>
                 <td>Kok Hammaz</td>
                 <td>20sheetz</td>
-                <td class="mono">0.75 USDC / $0.75</td>
-                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-KOK-HAMMAZ">Access Master</button></td>
+                <td class="mono">Checkout unavailable</td>
+                <td class="action-col"><button type="button" class="btn-secondary" data-vault-asset="TRACK-KOK-HAMMAZ" disabled>Access Master</button></td>
               </tr>
             </tbody>
           </table>
@@ -636,7 +638,7 @@
             <p class="kicker">Edition 01 · #001/144 – #144/144</p>
             <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">Phygital NFC Tag &amp; Provenance Portal</h3>
             <p style="color:var(--muted); font-size:0.9rem;">
-              Authenticate heavyweight 360–480gsm organic cotton garments, inspect batch serials, and unlock digital bonuses without requiring a crypto wallet.
+              The external Tag Portal handles product provenance. This page does not authenticate garments or unlock digital bonuses.
             </p>
           </div>
           <a href="https://tag.redfeatherdynasty.com" target="_blank" rel="noopener noreferrer" class="btn-secondary">Open tag.redfeatherdynasty.com ↗</a>
@@ -647,7 +649,7 @@
             <p class="kicker">Primary Storefront &amp; Dual-Rail Settlement</p>
             <h3 style="color:var(--gold-light); margin-bottom:0.5rem;">Red Feather Dynasty Storefront</h3>
             <p style="color:var(--muted); font-size:0.9rem;">
-              Browse all 13-piece apparel drops, Stripe fiat checkouts, and live Polygon PoS USDC settlements routed through <span class="mono">redfeatherdynasty.nft</span>.
+              Browse available Stripe checkout links on the main storefront. Polygon USDC checkout and protected vault access are unavailable until a secure backend is deployed.
             </p>
           </div>
           <a href="https://redfeatherdynasty.com#storefront" class="btn-secondary">Browse Storefront</a>
@@ -658,19 +660,19 @@
     <!-- WING IV — COLLECTIVE CREATION STUDIO -->
     <section id="wing-studio" class="wing-section" role="tabpanel">
       <div class="wing-header">
-        <p class="kicker">Wing IV · Open-Source AI Visual &amp; Auto-Build Console</p>
+        <p class="kicker">Wing IV · Creation Studio Preview</p>
         <h2>Collective Creation Studio</h2>
         <p>
-          Draft visual concepts, DTF apparel briefs, and Web3 storefront blueprints directly through the Sovereign Vault API (<span class="mono">POST /api/vault/generate</span> &amp; <span class="mono">GET /api/vault/creations</span>).
+          Creation tools are unavailable until a secure backend is deployed. No prompts are submitted or saved from this page.
         </p>
       </div>
 
       <div class="surface-card">
-        <form id="creationStudioForm">
+        <form id="creationStudioForm" onsubmit="return false;">
           <div class="form-grid">
             <div>
               <label for="studioMode" class="field-label">Creation Discipline</label>
-              <select id="studioMode" name="mode">
+              <select id="studioMode" name="mode" disabled>
                 <option value="visual_dtf">DTF Apparel &amp; Visual Concept</option>
                 <option value="auto_build">Web3 Storefront / HTML Auto-Build</option>
                 <option value="lore_codex">Genesis Saga Lore &amp; Narrative</option>
@@ -679,7 +681,7 @@
             </div>
             <div>
               <label for="studioFormat" class="field-label">Output Format</label>
-              <select id="studioFormat" name="format">
+              <select id="studioFormat" name="format" disabled>
                 <option value="1:1">Square Master (1:1)</option>
                 <option value="16:9">Cinematic Widescreen (16:9)</option>
                 <option value="3:4">Editorial Poster / Print (3:4)</option>
@@ -690,19 +692,19 @@
 
           <div style="margin-bottom:1rem;">
             <label for="studioPrompt" class="field-label">Collective Creation Prompt</label>
-            <textarea id="studioPrompt" name="prompt" rows="4" required placeholder="Describe the Edition 01 artwork, architectural concept, or auto-build module you want the Collective Creation Studio to synthesize..."></textarea>
+            <textarea id="studioPrompt" name="prompt" rows="4" placeholder="Creation tools are unavailable until a secure backend is deployed." disabled></textarea>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.85rem;">
-            <span id="studioStatusText" class="mono" style="font-size:0.78rem; color:var(--muted);">Endpoint: POST /api/vault/generate</span>
+            <span id="studioStatusText" class="mono" style="font-size:0.78rem; color:var(--muted);">Creation tools unavailable</span>
             <div style="display:flex; gap:0.65rem;">
-              <button type="button" id="loadCreationsBtn" class="btn-secondary">Load Recent Creations</button>
-              <button type="submit" id="studioSubmitBtn" class="btn-primary">Generate in Vault</button>
+              <button type="button" id="loadCreationsBtn" class="btn-secondary" disabled>Load creations unavailable</button>
+              <button type="submit" id="studioSubmitBtn" class="btn-primary" disabled>Generate unavailable</button>
             </div>
           </div>
         </form>
 
-        <div id="studioOutputBox" class="studio-output">Ready. Connect your verified holder wallet and submit a prompt to run against /api/vault/generate.</div>
+        <div id="studioOutputBox" class="studio-output">No prompt data is sent or saved. The secure creation backend has not been deployed.</div>
       </div>
     </section>
   </main>
@@ -712,7 +714,7 @@
     <div class="wordmark">RED FEATHER DYNASTY · SOVEREIGN WEB3 VAULT</div>
     <div class="footer-links">
       <a href="https://redfeatherdynasty.com">Primary Storefront</a>
-      <a href="/vault">Web3 Vault</a>
+      <a href="/vault.html">Web3 Vault</a>
       <a href="https://tag.redfeatherdynasty.com" target="_blank" rel="noopener noreferrer">Tag Portal</a>
       <a href="https://alibamunation.com" target="_blank" rel="noopener noreferrer">Alabamu Nation</a>
       <a href="https://purple-imaginative-hedgehog-711.mypinata.cloud" target="_blank" rel="noopener noreferrer">Pinata IPFS Gateway</a>
@@ -721,40 +723,17 @@
     <p style="margin-top:0.35rem;">© 2026 Red Feather Dynasty. All rights reserved. Sovereign Digital Domain of Chief Redfeather.</p>
   </footer>
 
-  <!-- SOVEREIGN WEB3 VAULT CONTROLLER (/api/vault/status & /api/vault/*) -->
+  <!-- Vault actions stay disabled until a secure API backend is available. -->
   <script>
   (function () {
-    const POLYGON_CHAIN_ID = '0x89';
-    const POLYGON_RPC_URL = 'https://polygon.drpc.org';
-
-    const gateStatusEl = document.getElementById('vaultGateStatus');
-    const walletEl = document.getElementById('vaultWalletValue');
-    const entitlementsEl = document.getElementById('vaultEntitlementsValue');
-    const noticeEl = document.getElementById('vaultNotice');
-    const connectBtn = document.getElementById('connectVaultWalletBtn');
-    const refreshBtn = document.getElementById('refreshVaultStatusBtn');
-
-    let activeWallet = '';
-    try {
-      const params = new URLSearchParams(window.location.search);
-      activeWallet = params.get('wallet') || window.sessionStorage.getItem('rfd_vault_wallet') || '';
-    } catch {
-      activeWallet = '';
-    }
-
-    function shortAddr(addr) {
-      if (!addr || addr.length < 12) return addr || 'Not connected';
-      return addr.slice(0, 6) + '...' + addr.slice(-4);
-    }
-
     function setActiveWing(wingId) {
       document.querySelectorAll('[data-wing-tab]').forEach(function (tab) {
-        const isActive = tab.getAttribute('data-wing-tab') === wingId;
-        tab.classList.toggle('active', isActive);
-        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        const active = tab.getAttribute('data-wing-tab') === wingId;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      document.querySelectorAll('.wing-section').forEach(function (sec) {
-        sec.classList.toggle('active', sec.id === 'wing-' + wingId);
+      document.querySelectorAll('.wing-section').forEach(function (section) {
+        section.classList.toggle('active', section.id === 'wing-' + wingId);
       });
     }
 
@@ -766,121 +745,18 @@
     });
 
     document.querySelectorAll('[data-jump-wing]').forEach(function (link) {
-      link.addEventListener('click', function (ev) {
-        ev.preventDefault();
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
         const wing = link.getAttribute('data-jump-wing');
-        if (wing) {
-          setActiveWing(wing);
-          const target = document.getElementById('wing-' + wing);
-          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (!wing) return;
+        setActiveWing(wing);
+        const target = document.getElementById('wing-' + wing);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
-    async function checkVaultStatus() {
-      if (gateStatusEl) {
-        gateStatusEl.textContent = 'Checking /api/vault/status...';
-        gateStatusEl.className = 'status-value state-warn';
-      }
-      if (walletEl) walletEl.textContent = shortAddr(activeWallet);
-
-      try {
-        const query = activeWallet ? '?wallet=' + encodeURIComponent(activeWallet) : '';
-        const res = await fetch('/api/vault/status' + query, {
-          method: 'GET',
-          credentials: 'include',
-          headers: { Accept: 'application/json' },
-        });
-        const data = await res.json().catch(function () { return {}; });
-        const unlocked = Boolean(res.ok && (data.unlocked || data.authorized || data.active || data.ok));
-
-        if (unlocked) {
-          if (gateStatusEl) {
-            gateStatusEl.textContent = 'Unlocked · Holder Verified';
-            gateStatusEl.className = 'status-value state-ok';
-          }
-          const skus = Array.isArray(data.skus) ? data.skus : Array.isArray(data.entitlements) ? data.entitlements : [];
-          if (entitlementsEl) {
-            entitlementsEl.textContent = skus.length > 0 ? skus.length + ' Active SKU(s)' : 'Vault Access Active';
-          }
-          if (noticeEl) {
-            noticeEl.textContent = data.message || 'Polygon PoS holder session confirmed via /api/vault/status.';
-          }
-        } else {
-          if (gateStatusEl) {
-            gateStatusEl.textContent = 'Locked · Connect Verified Wallet';
-            gateStatusEl.className = 'status-value state-warn';
-          }
-          if (entitlementsEl) entitlementsEl.textContent = '0 Verified Passes';
-          if (noticeEl) {
-            noticeEl.textContent = data.message || 'Connect the Polygon wallet used for your USDC purchase or acquire a pass on the storefront.';
-          }
-        }
-      } catch (err) {
-        if (gateStatusEl) {
-          gateStatusEl.textContent = 'Vault Backend Standby';
-          gateStatusEl.className = 'status-value state-warn';
-        }
-        if (entitlementsEl) entitlementsEl.textContent = 'Wallet Check Ready';
-        if (noticeEl) {
-          noticeEl.textContent = 'Waiting for /api/vault/status response. Connect MetaMask on Polygon Mainnet (Chain ID 137) to authenticate.';
-        }
-      }
-    }
-
-    async function connectWallet() {
-      if (typeof window.ethereum === 'undefined') {
-        if (noticeEl) noticeEl.textContent = 'MetaMask or a Polygon Web3 wallet is required to authenticate your vault pass.';
-        return;
-      }
-      try {
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        if (Array.isArray(accounts) && accounts[0]) {
-          activeWallet = String(accounts[0]);
-          try {
-            window.sessionStorage.setItem('rfd_vault_wallet', activeWallet);
-          } catch {
-            // Ignore storage errors
-          }
-          try {
-            await window.ethereum.request({
-              method: 'wallet_switchEthereumChain',
-              params: [{ chainId: POLYGON_CHAIN_ID }],
-            });
-          } catch (switchErr) {
-            if (switchErr && switchErr.code === 4902) {
-              await window.ethereum.request({
-                method: 'wallet_addEthereumChain',
-                params: [{
-                  chainId: POLYGON_CHAIN_ID,
-                  chainName: 'Polygon Mainnet',
-                  nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
-                  rpcUrls: [POLYGON_RPC_URL],
-                  blockExplorerUrls: ['https://polygonscan.com'],
-                }],
-              });
-            }
-          }
-          if (connectBtn) connectBtn.textContent = shortAddr(activeWallet);
-          await checkVaultStatus();
-        }
-      } catch (err) {
-        if (noticeEl) noticeEl.textContent = (err && err.message) || 'Wallet connection was cancelled.';
-      }
-    }
-
-    if (connectBtn) {
-      if (activeWallet) connectBtn.textContent = shortAddr(activeWallet);
-      connectBtn.addEventListener('click', function () { void connectWallet(); });
-    }
-    if (refreshBtn) {
-      refreshBtn.addEventListener('click', function () { void checkVaultStatus(); });
-    }
-
-    // Wing I: Natal Sphere 0-10 Calibration helper
-    const calibrateBtn = document.getElementById('calibrateSphereBtn');
     const birthInput = document.getElementById('oracleBirthdate');
-    const natalOut = document.getElementById('natalCalibrationReadout');
+    const natalOutput = document.getElementById('natalCalibrationReadout');
     const sphereNames = [
       'Sphere 0 · Amen (Hidden Source & Peace)',
       'Sphere 1 · Ausar (Sovereign Spirit & Will)',
@@ -897,121 +773,20 @@
 
     function calibrateNatalSphere() {
       if (!birthInput || !birthInput.value) {
-        if (natalOut) natalOut.textContent = 'Select your birth date to lock your Natal Sphere (0–10).';
+        if (natalOutput) natalOutput.textContent = 'Select your birth date to lock your Natal Sphere (0–10).';
         return;
       }
       const digits = birthInput.value.replace(/\D/g, '').split('').map(Number);
-      const sum = digits.reduce(function (a, b) { return a + b; }, 0);
-      const sphere = sum % 11;
+      const sphere = digits.reduce(function (sum, digit) { return sum + digit; }, 0) % 11;
       document.querySelectorAll('.sphere-cell').forEach(function (cell) {
         cell.classList.toggle('active-sphere', Number(cell.getAttribute('data-sphere')) === sphere);
       });
-      if (natalOut) {
-        natalOut.textContent = 'Calibrated Natal Significator: ' + sphereNames[sphere];
-      }
+      if (natalOutput) natalOutput.textContent = 'Calibrated Natal Significator: ' + sphereNames[sphere];
     }
 
-    if (calibrateBtn) calibrateBtn.addEventListener('click', calibrateNatalSphere);
+    const calibrateButton = document.getElementById('calibrateSphereBtn');
+    if (calibrateButton) calibrateButton.addEventListener('click', calibrateNatalSphere);
     if (birthInput) birthInput.addEventListener('change', calibrateNatalSphere);
-
-    // Wing II: Holder asset request via /api/vault/assets
-    const libraryStatusEl = document.getElementById('libraryAssetStatus');
-    document.querySelectorAll('[data-vault-asset]').forEach(function (btn) {
-      btn.addEventListener('click', async function () {
-        const sku = btn.getAttribute('data-vault-asset') || '';
-        if (libraryStatusEl) libraryStatusEl.textContent = 'Verifying entitlement for ' + sku + '...';
-        try {
-          const qs = '?sku=' + encodeURIComponent(sku) + (activeWallet ? '&wallet=' + encodeURIComponent(activeWallet) : '');
-          const res = await fetch('/api/vault/assets' + qs, { credentials: 'include' });
-          const data = await res.json().catch(function () { return {}; });
-          if (res.ok && data.downloadUrl) {
-            if (libraryStatusEl) libraryStatusEl.textContent = 'Verified ' + sku + ' — opening delivery stream.';
-            window.location.href = data.downloadUrl;
-          } else {
-            if (libraryStatusEl) {
-              libraryStatusEl.textContent = data.error || data.message || ('Connect verified Polygon wallet holding ' + sku + ' to download.');
-            }
-          }
-        } catch {
-          if (libraryStatusEl) {
-            libraryStatusEl.textContent = 'Vault asset gateway unavailable. Connect wallet or use the Pinata IPFS link above.';
-          }
-        }
-      });
-    });
-
-    // Wing IV: Collective Creation Studio (/api/vault/generate & /api/vault/creations)
-    const studioForm = document.getElementById('creationStudioForm');
-    const studioStatus = document.getElementById('studioStatusText');
-    const studioOutput = document.getElementById('studioOutputBox');
-    const studioSubmit = document.getElementById('studioSubmitBtn');
-    const loadCreationsBtn = document.getElementById('loadCreationsBtn');
-
-    if (studioForm) {
-      studioForm.addEventListener('submit', async function (ev) {
-        ev.preventDefault();
-        const mode = (document.getElementById('studioMode') || {}).value || 'visual_dtf';
-        const format = (document.getElementById('studioFormat') || {}).value || '1:1';
-        const prompt = ((document.getElementById('studioPrompt') || {}).value || '').trim();
-        if (!prompt) return;
-
-        if (studioSubmit) studioSubmit.disabled = true;
-        if (studioStatus) studioStatus.textContent = 'Dispatching to POST /api/vault/generate...';
-        if (studioOutput) studioOutput.textContent = 'Synthesizing Collective Creation output...';
-
-        try {
-          const res = await fetch('/api/vault/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-              wallet: activeWallet || null,
-              mode: mode,
-              format: format,
-              prompt: prompt,
-            }),
-          });
-          const data = await res.json().catch(function () { return {}; });
-          if (!res.ok || data.ok === false) {
-            throw new Error(data.error || data.message || 'Vault studio returned HTTP ' + res.status);
-          }
-          if (studioStatus) studioStatus.textContent = 'Completed via /api/vault/generate';
-          if (studioOutput) {
-            studioOutput.textContent =
-              typeof data.output === 'string'
-                ? data.output
-                : JSON.stringify(data, null, 2);
-          }
-        } catch (err) {
-          if (studioStatus) studioStatus.textContent = 'Vault Studio Standby';
-          if (studioOutput) {
-            studioOutput.textContent = (err && err.message) || 'Unable to reach /api/vault/generate. Verify holder session first.';
-          }
-        } finally {
-          if (studioSubmit) studioSubmit.disabled = false;
-        }
-      });
-    }
-
-    if (loadCreationsBtn) {
-      loadCreationsBtn.addEventListener('click', async function () {
-        if (studioStatus) studioStatus.textContent = 'Fetching GET /api/vault/creations...';
-        try {
-          const qs = activeWallet ? '?wallet=' + encodeURIComponent(activeWallet) : '';
-          const res = await fetch('/api/vault/creations' + qs, { credentials: 'include' });
-          const data = await res.json().catch(function () { return {}; });
-          if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
-          if (studioStatus) studioStatus.textContent = 'Loaded from /api/vault/creations';
-          if (studioOutput) studioOutput.textContent = JSON.stringify(data, null, 2);
-        } catch (err) {
-          if (studioStatus) studioStatus.textContent = 'Unable to load creations';
-          if (studioOutput) studioOutput.textContent = (err && err.message) || 'Connect verified holder wallet to view saved creations.';
-        }
-      });
-    }
-
-    // Run live /api/vault/status verification on page load
-    void checkVaultStatus();
   })();
   </script>
 

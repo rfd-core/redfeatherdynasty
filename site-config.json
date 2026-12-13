@@ -1,7 +1,6 @@
 {
-  "contractAddress": "0x9b5fb710b27ffd9f7c3e126fa76c2c7cbcf18a97",
-  "vaultUrl": "https://bafkreibi6v6wplsltgz5aqs5j3swu475hv7su3acma3mxm5h5einw2gfny.ipfs.inbrowser.link/",
-  "polygonRpc": "https://polygon-rpc.com",
   "genesis_video": "https://youtu.be/196Ww6FFW6E",
+  "podcast_video": "https://youtu.be/I6V0p09qEh8",
+  "formspreeEndpoint": "https://formspree.io/f/maqrrenn",
   "podcast_link": "https://youtube.com/@twofeathers_chiefredfeather78?si=8c4OKA3x3iggQzqH"
 }

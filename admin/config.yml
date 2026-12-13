@@ -1,19 +1,20 @@
 backend:
   name: github
-  repo: antownwilliams1978-ctrl/redfeatherdynasty
+  repo: rfd-core/redfeatherdynasty
   branch: main
 
-media_folder: "images"
-public_folder: "/images"
+media_folder: "assets"
+public_folder: "/assets"
 
 collections:
-  - name: "pages"
-    label: "Website Pages"
+  - name: "site-settings"
+    label: "Site Settings"
     files:
-      - file: "index.html"
-        label: "Gateway (Homepage)"
-        name: "home"
+      - file: "site-config.json"
+        label: "Public Site Configuration"
+        name: "site-config"
         fields:
-          - {label: "Hero Title", name: "hero_title", widget: "string"}
-          - {label: "Genesis Video Link", name: "genesis_video", widget: "string"}
-          - {label: "Podcast Link", name: "podcast_link", widget: "string"}
+          - {label: "Genesis Video URL", name: "genesis_video", widget: "string"}
+          - {label: "Podcast Episode URL", name: "podcast_video", widget: "string"}
+          - {label: "Podcast Channel URL", name: "podcast_link", widget: "string"}
+          - {label: "Formspree Endpoint", name: "formspreeEndpoint", widget: "string"}
