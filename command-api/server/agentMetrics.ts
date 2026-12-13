@@ -118,7 +118,7 @@ export interface RecordMetricInput {
 
 const METRICS_STORE_VERSION = 1;
 const MAX_STORED_EVENTS = 2000;
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = path.resolve(process.env.RFD_DATA_DIR || path.resolve(process.cwd(), 'data'));
 const METRICS_PATH = path.resolve(DATA_DIR, 'metrics.json');
 
 function ensureSafeMetricsPath(): void {

@@ -37,7 +37,7 @@ interface AgentRunStore {
   runs: AgentRunRecord[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = path.resolve(process.env.RFD_DATA_DIR || path.resolve(process.cwd(), 'data'));
 const STORE_PATH = path.resolve(DATA_DIR, 'agent-runs.json');
 const VALID_STATUSES: AgentRunStatus[] = ['pending_approval', 'approved', 'rejected'];
 

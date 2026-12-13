@@ -304,7 +304,7 @@ const DEFAULT_AGENT_SEEDS: RegisteredAgentRecord[] = [
   },
 ];
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = path.resolve(process.env.RFD_DATA_DIR || path.resolve(process.cwd(), 'data'));
 const STORE_PATH = path.resolve(DATA_DIR, 'store.json');
 
 function ensureSafeStorePath(): void {
