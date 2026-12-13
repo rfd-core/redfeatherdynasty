@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import { auth, User } from '../lib/firebase';
 
 export type MetricsWindow = '1h' | '24h' | '7d' | '30d' | 'all';
 export type RoutingTier = 'RFD_CLOUD_CORE' | 'OVH_BAREMETAL' | 'WEB3_IPFS_NODE';
@@ -109,7 +108,6 @@ interface AdminMetricsResponse {
 }
 
 export interface AgentPerformanceDashboardProps {
-  user?: User | null;
   onOpenExecution?: (workerModule: string) => void;
 }
 
@@ -221,11 +219,8 @@ function getReliabilityMeta(successRate: number | null): {
 }
 
 export function AgentPerformanceDashboard({
-  user,
   onOpenExecution,
 }: AgentPerformanceDashboardProps) {
-  const activeUser = user ?? auth.currentUser;
-
   const [timeWindow, setTimeWindow] = useState<MetricsWindow>('all');
   const [tierFilter, setTierFilter] = useState<TierFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -247,28 +242,13 @@ export function AgentPerformanceDashboard({
   const [sortKey, setSortKey] = useState<SortKey>('totalRequests');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
-  const getAuthHeaders = useCallback(async () => {
-    const current = activeUser ?? auth.currentUser;
-    if (!current) {
-      throw new Error(
-        'Sign in with your verified Google operator account to query authenticated performance telemetry.'
-      );
-    }
-    const token = await current.getIdToken();
-    return {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    };
-  }, [activeUser]);
-
   const fetchMetrics = useCallback(
     async (silent = false) => {
       if (!silent) setLoading(true);
       setError('');
       try {
-        const headers = await getAuthHeaders();
         const res = await fetch(`/api/admin/metrics?window=${encodeURIComponent(timeWindow)}`, {
-          headers,
+          credentials: 'include',
         });
         const data = (await res.json()) as AdminMetricsResponse;
         if (!res.ok || !data.ok || !data.overview || !Array.isArray(data.agents)) {
@@ -280,7 +260,7 @@ export function AgentPerformanceDashboard({
         setOverview(data.overview);
         setAgents(data.agents);
         setRecentEvents(data.recentEvents ?? []);
-        setVerifiedOperatorEmail(data.operator?.email ?? activeUser?.email ?? '');
+        setVerifiedOperatorEmail(data.operator?.email ?? '');
         setSelectedAgentId((prev) => {
           if (prev && data.agents!.some((a) => a.agentId === prev)) return prev;
           const withRuns = data.agents!.find((a) => a.totalRequests > 0);
@@ -292,7 +272,7 @@ export function AgentPerformanceDashboard({
         if (!silent) setLoading(false);
       }
     },
-    [getAuthHeaders, timeWindow, activeUser?.email]
+    [timeWindow]
   );
 
   useEffect(() => {
@@ -312,14 +292,14 @@ export function AgentPerformanceDashboard({
     setProbeMessage('');
     setError('');
     try {
-      const headers = await getAuthHeaders();
       const prompt =
         PROBE_PROMPTS[agent.workerModule] ??
         `Execute a concise Layer 3 commercial verification check for ${agent.agentName} via ${agent.domainScope}.`;
 
       const res = await fetch(`/api/agents/${encodeURIComponent(agent.workerModule)}/run`, {
         method: 'POST',
-        headers,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt }),
       });
 
@@ -461,7 +441,7 @@ export function AgentPerformanceDashboard({
               Agent Performance &amp; Token Telemetry
             </h2>
             <p className="text-xs text-[#57534E]">
-              Authenticated via Firebase ID token (<span className="font-mono">GET /api/admin/metrics</span>)
+              Authenticated via Cloudflare Access (<span className="font-mono">GET /api/admin/metrics</span>)
               {verifiedOperatorEmail && (
                 <>
                   {' '}

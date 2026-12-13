@@ -11,7 +11,6 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { auth, User } from '../lib/firebase';
 
 export type WorkstationEnvironment =
   | 'RFD_CLOUD_CORE'
@@ -51,10 +50,6 @@ export interface MasterNodeBroadcast {
   verifiedDomains: string[];
   directive: string;
   updatedAt: string;
-}
-
-export interface AgentRegistryPanelProps {
-  user?: User | null;
 }
 
 const ENVIRONMENT_OPTIONS: WorkstationEnvironment[] = [
@@ -119,9 +114,7 @@ function isWorkstationDirty(draft: WorkstationDraft, saved: WorkstationConfig): 
   );
 }
 
-export function AgentRegistryPanel({ user }: AgentRegistryPanelProps) {
-  const activeUser = user ?? auth.currentUser;
-
+export function AgentRegistryPanel() {
   const [agents, setAgents] = useState<RegisteredAgentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -165,24 +158,14 @@ export function AgentRegistryPanel({ user }: AgentRegistryPanelProps) {
   const [newModel, setNewModel] = useState('gemini-4-hydrogen');
   const [newStatus, setNewStatus] = useState<WorkstationStatus>('ONLINE');
 
-  const getAuthHeaders = useCallback(async () => {
-    const current = activeUser ?? auth.currentUser;
-    if (!current) {
-      throw new Error('Sign in with your Google operator account to manage registered agents.');
-    }
-    const token = await current.getIdToken();
-    return {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    };
-  }, [activeUser]);
+  const getAuthHeaders = useCallback(() => ({ 'Content-Type': 'application/json' }), []);
 
   const fetchAgents = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch('/api/admin/agents', { headers });
+      const res = await fetch('/api/admin/agents', { headers, credentials: 'include' });
       const data = (await res.json()) as {
         ok: boolean;
         agents?: RegisteredAgentRecord[];
@@ -250,6 +233,7 @@ export function AgentRegistryPanel({ user }: AgentRegistryPanelProps) {
       const headers = await getAuthHeaders();
       const res = await fetch('/api/admin/broadcast', {
         method: 'PUT',
+        credentials: 'include',
         headers,
         body: JSON.stringify(
           resetToDefault ? { resetToDefault: true } : { directive: broadcastDraft }
@@ -287,6 +271,7 @@ export function AgentRegistryPanel({ user }: AgentRegistryPanelProps) {
         `/api/admin/agents/${encodeURIComponent(agent.agentId)}/instructions`,
         {
           method: 'PUT',
+          credentials: 'include',
           headers,
           body: JSON.stringify(body),
         }
@@ -330,6 +315,7 @@ export function AgentRegistryPanel({ user }: AgentRegistryPanelProps) {
         `/api/admin/agents/${encodeURIComponent(agent.agentId)}/workstation`,
         {
           method: 'PUT',
+          credentials: 'include',
           headers,
           body: JSON.stringify({
             workstation: {
@@ -384,6 +370,7 @@ export function AgentRegistryPanel({ user }: AgentRegistryPanelProps) {
 
       const res = await fetch('/api/admin/agents', {
         method: 'POST',
+        credentials: 'include',
         headers,
         body: JSON.stringify({
           agentId: newAgentId.trim(),

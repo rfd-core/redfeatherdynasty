@@ -1,5 +1,7 @@
 # Red Feather Dynasty Command Hub — Hardened Firestore Security Specification (Phase 0)
 
+> The rules below apply to the legacy Firestore collections only. The Command API now authenticates requests with a signed Cloudflare Access JWT (`CF_Authorization`) and checks that its verified email matches `CF-Access-Authenticated-User-Email`. Configure `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` in the server environment. Command API execution history is stored in `data/agent-runs.json`; existing Firestore run records are not automatically migrated.
+
 ## 1. Data Invariants
 
 1. **Single-Operator Zero-Trust Gate**: Every read (`get`, `list`) and write (`create`, `update`, `delete`) across `/agentRuns/{runId}`, `/agentRuns/{runId}/approvalDecisions/{decisionId}`, `/approvalDecisions/{decisionId}`, `/telemetry/{telemetryId}`, `/agentTelemetry/{telemetryId}`, and `/admins/{adminId}` is strictly restricted to:
