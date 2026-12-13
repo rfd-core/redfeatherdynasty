@@ -11,13 +11,11 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import {
-  ArrowRight,
   Check,
   CheckCircle2,
   Copy,
   GitBranch,
   Loader2,
-  Lock,
   LogOut,
   Play,
   ShieldAlert,
@@ -32,7 +30,6 @@ import {
   handleFirestoreError,
   onAuthStateChanged,
   OperationType,
-  signInWithGoogle,
   signOutOperator,
   User,
 } from '../lib/firebase';
@@ -121,9 +118,6 @@ function sanitizeForFirestore(value: unknown, depth = 0): unknown {
 
 export function AgentCommandConsole() {
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState('');
 
   const [agents, setAgents] = useState<AgentMeta[]>([]);
   const [pipelines, setPipelines] = useState<PipelinePreset[]>([]);
@@ -153,11 +147,10 @@ export function AgentCommandConsole() {
   const [reviewBusy, setReviewBusy] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // 1. Track Firebase Authentication state
+  // Track Firebase Authentication state for operator-only features.
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
-      setAuthReady(true);
     });
     return () => unsubscribe();
   }, []);
@@ -167,7 +160,7 @@ export function AgentCommandConsole() {
     let active = true;
     async function loadCatalog() {
       try {
-        const res = await fetch('/api/agents');
+        const res = await fetch('/api/agents', { credentials: 'include' });
         const payload = (await res.json()) as {
           ok: boolean;
           agents?: AgentMeta[];
@@ -205,7 +198,6 @@ export function AgentCommandConsole() {
   // 3. Subscribe to persisted agentRuns in Firestore only for the verified authorized operator
   useEffect(() => {
     if (
-      !authReady ||
       !user ||
       !user.emailVerified ||
       user.email !== BOOTSTRAPPED_ADMIN_EMAIL
@@ -245,7 +237,7 @@ export function AgentCommandConsole() {
     );
 
     return () => unsubscribe();
-  }, [authReady, user]);
+  }, [user]);
 
   const activeAgentMeta = useMemo(
     () => agents.find((a) => a.name === selectedAgentName) ?? agents[0],
@@ -270,22 +262,6 @@ export function AgentCommandConsole() {
   useEffect(() => {
     setReviewNoteDraft(selectedRun?.reviewNotes ?? '');
   }, [selectedRun?.id, selectedRun?.reviewNotes]);
-
-  const handleGoogleLogin = async () => {
-    setAuthError('');
-    setAuthLoading(true);
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : 'Google Sign-In could not be completed. Please allow popups and try again.'
-      );
-    } finally {
-      setAuthLoading(false);
-    }
-  };
 
   const handleSignOut = async () => {
     await signOutOperator();
@@ -318,7 +294,10 @@ export function AgentCommandConsole() {
   };
 
   const handleExecute = async () => {
-    if (!user || !user.email) return;
+    if (!user || !user.email) {
+      setExecutionError('Agent execution requires a verified operator session.');
+      return;
+    }
     const trimmedPrompt = directivePrompt.trim();
     if (!trimmedPrompt) {
       setExecutionError('Enter a directive or select a preset before running.');
@@ -507,79 +486,7 @@ export function AgentCommandConsole() {
     }
   };
 
-  // Loading auth state
-  if (!authReady) {
-    return (
-      <main className="max-w-7xl mx-auto px-6 py-20 flex items-center justify-center">
-        <div className="inline-flex items-center gap-2.5 text-sm text-[#57534E]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#9E1B24]" />
-          <span>Verifying operator session...</span>
-        </div>
-      </main>
-    );
-  }
-
-  // Firebase Google Sign-In Gate
-  if (!user) {
-    return (
-      <main className="max-w-7xl mx-auto px-6 py-16">
-        <div className="max-w-xl mx-auto bg-white border border-[#E5E1DA] rounded-lg p-8 sm:p-10 space-y-6">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-[#9E1B24]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Firebase Google Authentication Gate</span>
-            </div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#161514]">
-              Red Feather Dynasty Agent Command Console
-            </h1>
-            <p className="text-sm text-[#44403C] leading-relaxed">
-              Sign in with your verified Google account to trigger, monitor, and approve outputs
-              from all 8 CCR LLC headless worker agents and run multi-agent Revenue Coordinator
-              chains into PopCustoms.
-            </p>
-          </div>
-
-          <div className="border-t border-b border-[#F0ECE4] py-4 grid grid-cols-2 gap-4 text-xs text-[#57534E]">
-            <div>
-              <span className="font-mono font-semibold text-[#161514] block">8 Headless Workers</span>
-              <span>DTF, Conversion, Revenue Router, Layer 2, Strategy, Web3, Media, Archives</span>
-            </div>
-            <div>
-              <span className="font-mono font-semibold text-[#161514] block">Approval Ledger</span>
-              <span>Firestore-backed run history with Layer 3 Zero-Firewall-Leak auditing</span>
-            </div>
-          </div>
-
-          {authError && (
-            <p role="alert" className="text-xs font-medium text-[#9E1B24]">
-              {authError}
-            </p>
-          )}
-
-          <button
-            type="button"
-            disabled={authLoading}
-            onClick={handleGoogleLogin}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-semibold text-white bg-[#9E1B24] hover:bg-[#84151D] disabled:opacity-60 rounded-md transition-colors cursor-pointer"
-          >
-            {authLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Connecting Google Account...</span>
-              </>
-            ) : (
-              <>
-                <span>Sign In With Google to Enter Command Hub</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </div>
-      </main>
-    );
-  }
-
-  const isAdminOperator = user.email === BOOTSTRAPPED_ADMIN_EMAIL;
+  const isAdminOperator = user?.email === BOOTSTRAPPED_ADMIN_EMAIL;
   const pendingCount = runs.filter((r) => r.status === 'pending_approval').length;
   const approvedCount = runs.filter((r) => r.status === 'approved').length;
 
@@ -593,7 +500,9 @@ export function AgentCommandConsole() {
             <span aria-hidden="true">/</span>
             <span>CCR LLC &amp; Red Feather Dynasty</span>
             <span aria-hidden="true">/</span>
-            <span className="font-mono text-[#161514]">{user.email}</span>
+            <span className="font-mono text-[#161514]">
+              {user?.email ?? 'Cloudflare Access session'}
+            </span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#161514]">
             Agent Command Console
@@ -619,14 +528,16 @@ export function AgentCommandConsole() {
               {approvedCount}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#44403C] bg-white border border-[#D6D3CD] hover:border-[#161514] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
+          {user && (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#44403C] bg-white border border-[#D6D3CD] hover:border-[#161514] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -694,18 +605,30 @@ export function AgentCommandConsole() {
       )}
 
       {consoleSection === 'registry' ? (
-        <AgentRegistryPanel user={user} />
+        user ? (
+          <AgentRegistryPanel user={user} />
+        ) : (
+          <div className="p-6 bg-white border border-[#E5E1DA] rounded-lg text-sm text-[#57534E]">
+            Agent registry management requires a verified operator session.
+          </div>
+        )
       ) : consoleSection === 'performance' ? (
-        <AgentPerformanceDashboard
-          user={user}
-          onOpenExecution={(workerModule) => {
-            const found = agents.find((a) => a.name === workerModule);
-            if (found) {
-              handleSelectAgent(found);
-            }
-            setConsoleSection('execution');
-          }}
-        />
+        user ? (
+          <AgentPerformanceDashboard
+            user={user}
+            onOpenExecution={(workerModule) => {
+              const found = agents.find((a) => a.name === workerModule);
+              if (found) {
+                handleSelectAgent(found);
+              }
+              setConsoleSection('execution');
+            }}
+          />
+        ) : (
+          <div className="p-6 bg-white border border-[#E5E1DA] rounded-lg text-sm text-[#57534E]">
+            Performance telemetry requires a verified operator session.
+          </div>
+        )
       ) : (
         /* Main Dashboard Layout: Sidebar (Worker Roster) + Main Execution & Approval Canvas */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -993,6 +916,15 @@ export function AgentCommandConsole() {
               <div className="p-8 text-center text-xs text-[#57534E] inline-flex items-center justify-center w-full gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#9E1B24]" />
                 <span>Syncing execution ledger...</span>
+              </div>
+            ) : !user ? (
+              <div className="p-10 text-center space-y-2">
+                <p className="text-sm font-semibold text-[#161514]">
+                  Operator authentication is required to view the execution ledger.
+                </p>
+                <p className="text-xs text-[#57534E] max-w-md mx-auto">
+                  The Command Hub and agent catalog are available through Cloudflare Access.
+                </p>
               </div>
             ) : filteredRuns.length === 0 ? (
               <div className="p-10 text-center space-y-2">
