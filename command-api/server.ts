@@ -14,7 +14,14 @@ import {
 } from './agents/index.ts';
 import { loadMetricsStore } from './server/agentMetrics.ts';
 import { loadAgentRegistryStore } from './server/agentRegistry.ts';
-import { requireVerifiedOperator } from './server/firebaseAuthMiddleware.ts';
+import {
+  createAgentRun,
+  deleteAgentRun,
+  listAgentRuns,
+  updateAgentRunDecision,
+  AgentRunStatus,
+} from './server/agentRunStore.ts';
+import { requireVerifiedOperator } from './server/cloudflareAccessMiddleware.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,15 +42,83 @@ async function startServer() {
   app.use(createMediaBroadcastRouter());
 
   // 2. Agent Discovery Endpoint
-  app.get('/api/agents', (_req: Request, res: Response) => {
+  app.get('/api/agents', requireVerifiedOperator, (req: Request, res: Response) => {
     res.json({
       ok: true,
       agents: listRegisteredAgents(),
       pipelines: PIPELINE_PRESETS,
+      operator: req.operator,
     });
   });
 
-  // 3. Revenue Coordinator Multi-Agent Chained Pipeline Router (Authenticated)
+  // 3. Execution ledger and approval queue
+  app.get('/api/agent-runs', requireVerifiedOperator, (req: Request, res: Response) => {
+    try {
+      res.json({
+        ok: true,
+        runs: listAgentRuns(),
+        operator: req.operator,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error('[Agent Runs List Error]', message);
+      res.status(500).json({ ok: false, error: 'Failed to load the execution ledger.' });
+    }
+  });
+
+  app.post('/api/agent-runs', requireVerifiedOperator, (req: Request, res: Response) => {
+    try {
+      const run = createAgentRun(req.body as Record<string, unknown>, req.operator!);
+      res.status(201).json({ ok: true, run });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      res.status(400).json({ ok: false, error: message });
+    }
+  });
+
+  app.patch(
+    '/api/agent-runs/:runId',
+    requireVerifiedOperator,
+    (req: Request, res: Response) => {
+      try {
+        const { status, reviewNotes } = req.body as {
+          status?: AgentRunStatus;
+          reviewNotes?: string;
+        };
+        if (
+          typeof status !== 'string' ||
+          !['approved', 'rejected'].includes(status) ||
+          typeof reviewNotes !== 'string'
+        ) {
+          res.status(400).json({ ok: false, error: 'A valid decision and reviewNotes are required.' });
+          return;
+        }
+        const run = updateAgentRunDecision(req.params.runId, status, reviewNotes);
+        res.json({ ok: true, run });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const notFound = message === 'Agent run not found.';
+        res.status(notFound ? 404 : 400).json({ ok: false, error: message });
+      }
+    }
+  );
+
+  app.delete(
+    '/api/agent-runs/:runId',
+    requireVerifiedOperator,
+    (req: Request, res: Response) => {
+      try {
+        deleteAgentRun(req.params.runId);
+        res.json({ ok: true });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const notFound = message === 'Agent run not found.';
+        res.status(notFound ? 404 : 500).json({ ok: false, error: message });
+      }
+    }
+  );
+
+  // 4. Revenue Coordinator Multi-Agent Chained Pipeline Router
   app.post(
     '/api/agents/pipeline/run',
     requireVerifiedOperator,
@@ -100,7 +175,7 @@ async function startServer() {
     }
   );
 
-  // 4. Unified Single Worker Agent Execution Router (Authenticated)
+  // 5. Unified Single Worker Agent Execution Router
   app.post(
     '/api/agents/:agentName/run',
     requireVerifiedOperator,
@@ -150,7 +225,7 @@ async function startServer() {
     }
   );
 
-  // 5. Mount Vite dev middlewares in development or static dist in production
+  // 6. Mount Vite dev middlewares in development or static dist in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },

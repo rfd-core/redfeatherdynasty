@@ -1,38 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  query,
-  serverTimestamp,
-  setDoc,
-  Timestamp,
-  updateDoc,
-} from 'firebase/firestore';
-import {
   Check,
   CheckCircle2,
   Copy,
   GitBranch,
   Loader2,
-  LogOut,
   Play,
   ShieldAlert,
   ShieldCheck,
   Trash2,
   XCircle,
 } from 'lucide-react';
-import {
-  auth,
-  BOOTSTRAPPED_ADMIN_EMAIL,
-  db,
-  handleFirestoreError,
-  onAuthStateChanged,
-  OperationType,
-  signOutOperator,
-  User,
-} from '../lib/firebase';
 import { AgentPerformanceDashboard } from './AgentPerformanceDashboard';
 import { AgentRegistryPanel } from './AgentRegistryPanel';
 
@@ -76,18 +54,13 @@ interface AgentRunRecord {
   steps?: PersistedStep[];
   firewallPassed: boolean;
   reviewNotes?: string;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 type ConsoleMode = 'single' | 'pipeline';
 type ConsoleSection = 'execution' | 'performance' | 'registry';
 type RunFilter = 'all' | 'pending_approval' | 'approved' | 'rejected';
-
-function makeSafeDocId(prefix: string): string {
-  const randomPart = Math.random().toString(36).slice(2, 10);
-  return `${prefix}_${Date.now()}_${randomPart}`.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
-}
 
 function clampString(value: string, maxLen: number): string {
   const clean = value.trim();
@@ -95,33 +68,11 @@ function clampString(value: string, maxLen: number): string {
   return clean.length <= maxLen ? clean : `${clean.slice(0, maxLen - 3)}...`;
 }
 
-function sanitizeForFirestore(value: unknown, depth = 0): unknown {
-  if (depth > 8) return String(value);
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return value;
-  }
-  if (Array.isArray(value)) {
-    return value.slice(0, 50).map((item) => sanitizeForFirestore(item, depth + 1));
-  }
-  if (typeof value === 'object') {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (v !== undefined) {
-        out[k] = sanitizeForFirestore(v, depth + 1);
-      }
-    }
-    return out;
-  }
-  return String(value);
-}
-
 export function AgentCommandConsole() {
-  const [user, setUser] = useState<User | null>(null);
-
   const [agents, setAgents] = useState<AgentMeta[]>([]);
   const [pipelines, setPipelines] = useState<PipelinePreset[]>([]);
   const [catalogError, setCatalogError] = useState('');
+  const [operatorEmail, setOperatorEmail] = useState('');
 
   const [consoleSection, setConsoleSection] = useState<ConsoleSection>('execution');
   const [consoleMode, setConsoleMode] = useState<ConsoleMode>('pipeline');
@@ -141,21 +92,14 @@ export function AgentCommandConsole() {
 
   const [runs, setRuns] = useState<AgentRunRecord[]>([]);
   const [runsLoading, setRunsLoading] = useState(false);
+  const [runsError, setRunsError] = useState('');
   const [statusFilter, setStatusFilter] = useState<RunFilter>('all');
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [reviewNoteDraft, setReviewNoteDraft] = useState<string>('');
   const [reviewBusy, setReviewBusy] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Track Firebase Authentication state for operator-only features.
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  // 2. Load registered worker agents and pipeline presets from server.ts
+  // Load registered workers using the active Cloudflare Access session.
   useEffect(() => {
     let active = true;
     async function loadCatalog() {
@@ -165,6 +109,7 @@ export function AgentCommandConsole() {
           ok: boolean;
           agents?: AgentMeta[];
           pipelines?: PipelinePreset[];
+          operator?: { email: string };
           error?: string;
         };
         if (!res.ok || !payload.ok) {
@@ -175,6 +120,7 @@ export function AgentCommandConsole() {
           const loadedPipelines = payload.pipelines ?? [];
           setAgents(loadedAgents);
           setPipelines(loadedPipelines);
+          setOperatorEmail(payload.operator?.email ?? '');
           if (loadedPipelines.length > 0) {
             setSelectedPipelineId(loadedPipelines[0].id);
             setDirectivePrompt(loadedPipelines[0].defaultPrompt);
@@ -195,49 +141,52 @@ export function AgentCommandConsole() {
     };
   }, []);
 
-  // 3. Subscribe to persisted agentRuns in Firestore only for the verified authorized operator
+  // The execution ledger is server-backed and authenticated by Cloudflare Access.
   useEffect(() => {
-    if (
-      !user ||
-      !user.emailVerified ||
-      user.email !== BOOTSTRAPPED_ADMIN_EMAIL
-    ) {
-      setRuns([]);
-      setRunsLoading(false);
-      return;
-    }
-
-    setRunsLoading(true);
-    const runsRef = collection(db, 'agentRuns');
-    const runsQuery = query(runsRef);
-
-    const unsubscribe = onSnapshot(
-      runsQuery,
-      (snapshot) => {
-        const nextRuns: AgentRunRecord[] = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<AgentRunRecord, 'id'>),
-        }));
-        nextRuns.sort((a, b) => {
-          const aTime = a.createdAt?.toMillis?.() ?? 0;
-          const bTime = b.createdAt?.toMillis?.() ?? 0;
-          return bTime - aTime;
-        });
-        setRuns(nextRuns);
-        setRunsLoading(false);
-        setSelectedRunId((prev) => {
-          if (prev && nextRuns.some((r) => r.id === prev)) return prev;
-          return nextRuns[0]?.id ?? null;
-        });
-      },
-      (error) => {
-        setRunsLoading(false);
-        handleFirestoreError(error, OperationType.LIST, 'agentRuns');
+    let active = true;
+    let requestPending = false;
+    let hasLoadedRuns = false;
+    const loadRuns = async () => {
+      if (requestPending) return;
+      requestPending = true;
+      if (!hasLoadedRuns) setRunsLoading(true);
+      setRunsError('');
+      try {
+        const response = await fetch('/api/agent-runs', { credentials: 'include' });
+        const payload = (await response.json()) as {
+          ok: boolean;
+          runs?: AgentRunRecord[];
+          operator?: { email: string };
+          error?: string;
+        };
+        if (!response.ok || !payload.ok || !Array.isArray(payload.runs)) {
+          throw new Error(payload.error || 'Failed to load the execution ledger.');
+        }
+        if (active) {
+          setRuns(payload.runs);
+          setOperatorEmail(payload.operator?.email ?? '');
+          hasLoadedRuns = true;
+          setSelectedRunId((previous) =>
+            previous && payload.runs!.some((run) => run.id === previous)
+              ? previous
+              : payload.runs![0]?.id ?? null
+          );
+        }
+      } catch (error) {
+        if (active) setRunsError(error instanceof Error ? error.message : String(error));
+      } finally {
+        requestPending = false;
+        if (active) setRunsLoading(false);
       }
-    );
+    };
 
-    return () => unsubscribe();
-  }, [user]);
+    void loadRuns();
+    const intervalId = window.setInterval(() => void loadRuns(), 10_000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   const activeAgentMeta = useMemo(
     () => agents.find((a) => a.name === selectedAgentName) ?? agents[0],
@@ -262,11 +211,6 @@ export function AgentCommandConsole() {
   useEffect(() => {
     setReviewNoteDraft(selectedRun?.reviewNotes ?? '');
   }, [selectedRun?.id, selectedRun?.reviewNotes]);
-
-  const handleSignOut = async () => {
-    await signOutOperator();
-    setSelectedRunId(null);
-  };
 
   const handleSelectAgent = (agent: AgentMeta) => {
     setConsoleMode('single');
@@ -294,10 +238,6 @@ export function AgentCommandConsole() {
   };
 
   const handleExecute = async () => {
-    if (!user || !user.email) {
-      setExecutionError('Agent execution requires a verified operator session.');
-      return;
-    }
     const trimmedPrompt = directivePrompt.trim();
     if (!trimmedPrompt) {
       setExecutionError('Enter a directive or select a preset before running.');
@@ -312,13 +252,12 @@ export function AgentCommandConsole() {
     setIsExecuting(true);
 
     try {
-      const idToken = await user.getIdToken();
       if (consoleMode === 'single') {
         const res = await fetch(`/api/agents/${encodeURIComponent(selectedAgentName)}/run`, {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${idToken}`,
           },
           body: JSON.stringify({ prompt: trimmedPrompt }),
         });
@@ -336,32 +275,20 @@ export function AgentCommandConsole() {
           throw new Error(data.error || 'Worker agent execution failed.');
         }
 
-        const runId = makeSafeDocId('run');
-        const path = `agentRuns/${runId}`;
-        try {
-          await setDoc(doc(db, 'agentRuns', runId), {
-            ownerId: user.uid,
-            ownerEmail: user.email,
-            agentName: data.result.agentName,
-            mode: 'single',
-            prompt: clampString(trimmedPrompt, 2000),
-            status: 'pending_approval',
-            summary: clampString(data.result.summary, 1000),
-            output: sanitizeForFirestore(data.result.output) as Record<string, unknown>,
-            firewallPassed: Boolean(data.result.firewallPassed),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-          setSelectedRunId(runId);
-        } catch (fsErr) {
-          handleFirestoreError(fsErr, OperationType.CREATE, path);
-        }
+        await createRun({
+          agentName: data.result.agentName,
+          mode: 'single',
+          prompt: clampString(trimmedPrompt, 2000),
+          summary: clampString(data.result.summary, 1000),
+          output: data.result.output,
+          firewallPassed: Boolean(data.result.firewallPassed),
+        });
       } else {
         const res = await fetch('/api/agents/pipeline/run', {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${idToken}`,
           },
           body: JSON.stringify({
             prompt: trimmedPrompt,
@@ -385,8 +312,6 @@ export function AgentCommandConsole() {
           throw new Error(data.error || 'Revenue Coordinator pipeline failed.');
         }
 
-        const runId = makeSafeDocId('pipe');
-        const path = `agentRuns/${runId}`;
         const boundedSteps = data.pipeline.steps.slice(0, 10).map((s) => ({
           stepNumber: s.stepNumber,
           agentName: s.agentName,
@@ -394,32 +319,22 @@ export function AgentCommandConsole() {
           durationMs: s.durationMs,
           summary: clampString(s.summary, 400),
           firewallPassed: Boolean(s.firewallPassed),
-          output: sanitizeForFirestore(s.output) as Record<string, unknown>,
+          output: s.output,
         }));
 
-        try {
-          await setDoc(doc(db, 'agentRuns', runId), {
-            ownerId: user.uid,
-            ownerEmail: user.email,
-            agentName: 'revenuePipeline',
-            mode: 'pipeline',
-            prompt: clampString(trimmedPrompt, 2000),
-            status: 'pending_approval',
-            summary: clampString(data.pipeline.summary, 1000),
-            output: sanitizeForFirestore({
-              pipelineName: data.pipeline.pipelineName,
-              popCustomsPayload: data.pipeline.popCustomsPayload,
-              finalRecommendations: data.pipeline.finalRecommendations,
-            }) as Record<string, unknown>,
-            steps: boundedSteps,
-            firewallPassed: Boolean(data.pipeline.firewallPassed),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-          setSelectedRunId(runId);
-        } catch (fsErr) {
-          handleFirestoreError(fsErr, OperationType.CREATE, path);
-        }
+        await createRun({
+          agentName: 'revenuePipeline',
+          mode: 'pipeline',
+          prompt: clampString(trimmedPrompt, 2000),
+          summary: clampString(data.pipeline.summary, 1000),
+          output: {
+            pipelineName: data.pipeline.pipelineName,
+            popCustomsPayload: data.pipeline.popCustomsPayload,
+            finalRecommendations: data.pipeline.finalRecommendations,
+          },
+          steps: boundedSteps,
+          firewallPassed: Boolean(data.pipeline.firewallPassed),
+        });
       }
     } catch (err) {
       setExecutionError(err instanceof Error ? err.message : String(err));
@@ -428,37 +343,73 @@ export function AgentCommandConsole() {
     }
   };
 
+  const createRun = async (
+    run: Omit<AgentRunRecord, 'id' | 'ownerId' | 'ownerEmail' | 'status' | 'createdAt' | 'updatedAt'>
+  ) => {
+    const response = await fetch('/api/agent-runs', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(run),
+    });
+    const payload = (await response.json()) as {
+      ok: boolean;
+      run?: AgentRunRecord;
+      error?: string;
+    };
+    if (!response.ok || !payload.ok || !payload.run) {
+      throw new Error(payload.error || 'Failed to save the run to the execution ledger.');
+    }
+    setRuns((previous) => [payload.run!, ...previous]);
+    setSelectedRunId(payload.run.id);
+  };
+
   const handleDecision = async (run: AgentRunRecord, decision: 'approved' | 'rejected') => {
     setReviewBusy(true);
-    const path = `agentRuns/${run.id}`;
     try {
-      await updateDoc(doc(db, 'agentRuns', run.id), {
-        status: decision,
-        reviewNotes: clampString(
-          reviewNoteDraft ||
-            (decision === 'approved'
-              ? 'Approved for CCR LLC commercial release.'
-              : 'Rejected — revise brief before commercial release.'),
-          1000
-        ),
-        updatedAt: serverTimestamp(),
+      const response = await fetch(`/api/agent-runs/${encodeURIComponent(run.id)}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: decision,
+          reviewNotes: clampString(
+            reviewNoteDraft ||
+              (decision === 'approved'
+                ? 'Approved for CCR LLC commercial release.'
+                : 'Rejected — revise brief before commercial release.'),
+            1000
+          ),
+        }),
       });
+      const payload = (await response.json()) as { ok: boolean; run?: AgentRunRecord; error?: string };
+      if (!response.ok || !payload.ok || !payload.run) {
+        throw new Error(payload.error || 'Failed to update the approval decision.');
+      }
+      setRuns((previous) => previous.map((item) => (item.id === run.id ? payload.run! : item)));
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, path);
+      setRunsError(err instanceof Error ? err.message : String(err));
     } finally {
       setReviewBusy(false);
     }
   };
 
   const handleDeleteRun = async (runId: string) => {
-    const path = `agentRuns/${runId}`;
     try {
-      await deleteDoc(doc(db, 'agentRuns', runId));
+      const response = await fetch(`/api/agent-runs/${encodeURIComponent(runId)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      const payload = (await response.json()) as { ok: boolean; error?: string };
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.error || 'Failed to delete the run.');
+      }
+      setRuns((previous) => previous.filter((run) => run.id !== runId));
       if (selectedRunId === runId) {
         setSelectedRunId(null);
       }
     } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, path);
+      setRunsError(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -486,7 +437,6 @@ export function AgentCommandConsole() {
     }
   };
 
-  const isAdminOperator = user?.email === BOOTSTRAPPED_ADMIN_EMAIL;
   const pendingCount = runs.filter((r) => r.status === 'pending_approval').length;
   const approvedCount = runs.filter((r) => r.status === 'approved').length;
 
@@ -501,7 +451,7 @@ export function AgentCommandConsole() {
             <span>CCR LLC &amp; Red Feather Dynasty</span>
             <span aria-hidden="true">/</span>
             <span className="font-mono text-[#161514]">
-              {user?.email ?? 'Cloudflare Access session'}
+              {operatorEmail || 'Cloudflare Access session'}
             </span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#161514]">
@@ -528,16 +478,6 @@ export function AgentCommandConsole() {
               {approvedCount}
             </span>
           </div>
-          {user && (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#44403C] bg-white border border-[#D6D3CD] hover:border-[#161514] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -605,30 +545,17 @@ export function AgentCommandConsole() {
       )}
 
       {consoleSection === 'registry' ? (
-        user ? (
-          <AgentRegistryPanel user={user} />
-        ) : (
-          <div className="p-6 bg-white border border-[#E5E1DA] rounded-lg text-sm text-[#57534E]">
-            Agent registry management requires a verified operator session.
-          </div>
-        )
+        <AgentRegistryPanel />
       ) : consoleSection === 'performance' ? (
-        user ? (
-          <AgentPerformanceDashboard
-            user={user}
-            onOpenExecution={(workerModule) => {
-              const found = agents.find((a) => a.name === workerModule);
-              if (found) {
-                handleSelectAgent(found);
-              }
-              setConsoleSection('execution');
-            }}
-          />
-        ) : (
-          <div className="p-6 bg-white border border-[#E5E1DA] rounded-lg text-sm text-[#57534E]">
-            Performance telemetry requires a verified operator session.
-          </div>
-        )
+        <AgentPerformanceDashboard
+          onOpenExecution={(workerModule) => {
+            const found = agents.find((a) => a.name === workerModule);
+            if (found) {
+              handleSelectAgent(found);
+            }
+            setConsoleSection('execution');
+          }}
+        />
       ) : (
         /* Main Dashboard Layout: Sidebar (Worker Roster) + Main Execution & Approval Canvas */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -846,7 +773,7 @@ export function AgentCommandConsole() {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
               <span className="text-xs text-[#57534E]">
-                Outputs persist automatically to Firestore for operator approval.
+                Outputs are saved to the Cloudflare Access-protected operator ledger.
               </span>
               <button
                 type="button"
@@ -883,7 +810,7 @@ export function AgentCommandConsole() {
                   Execution Ledger &amp; Approval Queue
                 </h2>
                 <p className="text-xs text-[#57534E]">
-                  Live Firestore ledger for {isAdminOperator ? 'all CCR LLC runs' : 'your runs'}
+                  Cloudflare Access operator ledger
                 </p>
               </div>
 
@@ -917,14 +844,9 @@ export function AgentCommandConsole() {
                 <Loader2 className="w-4 h-4 animate-spin text-[#9E1B24]" />
                 <span>Syncing execution ledger...</span>
               </div>
-            ) : !user ? (
-              <div className="p-10 text-center space-y-2">
-                <p className="text-sm font-semibold text-[#161514]">
-                  Operator authentication is required to view the execution ledger.
-                </p>
-                <p className="text-xs text-[#57534E] max-w-md mx-auto">
-                  The Command Hub and agent catalog are available through Cloudflare Access.
-                </p>
+            ) : runsError ? (
+              <div role="alert" className="p-6 text-center text-xs text-[#9E1B24]">
+                Execution ledger error: {runsError}
               </div>
             ) : filteredRuns.length === 0 ? (
               <div className="p-10 text-center space-y-2">
@@ -1095,12 +1017,12 @@ export function AgentCommandConsole() {
                     maxLength={1000}
                     value={reviewNoteDraft}
                     onChange={(e) => setReviewNoteDraft(e.target.value)}
-                    disabled={selectedRun.status !== 'pending_approval' && !isAdminOperator}
+                    disabled={selectedRun.status !== 'pending_approval'}
                     placeholder="Add operator approval notes (e.g., Ready for PopCustoms Batch 02 push)..."
                     className="flex-1 px-3 py-2 text-xs bg-white border border-[#D6D3CD] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9E1B24] disabled:bg-[#F7F5F2]"
                   />
 
-                  {(selectedRun.status === 'pending_approval' || isAdminOperator) && (
+                  {selectedRun.status === 'pending_approval' && (
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
